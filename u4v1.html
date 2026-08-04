@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hệ thống Đánh giá Từ vựng & Ngữ pháp - Global Success</title>
+    <style>
+        :root {
+            --primary-blue: #e8f0fe;
+            --dark-blue: #1a73e8;
+            --border-color: #dadce0;
+            --correct-green: #1e8e3e;
+            --wrong-red: #d93025;
+            --trans-color: #5f6368;
+            --hint-bg: #fff8e1;
+            --hint-text: #f57f17;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* === HEADER === */
+        .header {
+            background: white;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 101;
+            flex-shrink: 0;
+        }
+
+        .header-top { display: flex; align-items: center; gap: 15px; }
+        .menu-toggle { display: none; background: none; border: none; font-size: 1.5em; cursor: pointer; color: #5f6368; padding: 5px; }
+        .header-title { margin: 0; font-size: 1.2em; color: #202124; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .progress-container { width: 100%; height: 6px; background-color: #eee; border-radius: 4px; margin-top: 10px; }
+        #progress-bar { width: 0%; height: 100%; background-color: var(--dark-blue); border-radius: 4px; transition: width 0.4s ease; }
+
+        /* === MAIN LAYOUT === */
+        .main-container {
+            display: flex; flex: 1; padding: 20px; gap: 25px;
+            max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; overflow: hidden;
+        }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: 280px; background: white; padding: 20px; border-radius: 12px;
+            border: 1px solid var(--border-color); display: flex; flex-direction: column;
+            height: calc(100% - 40px); overflow-y: auto; flex-shrink: 0; transition: transform 0.3s ease; z-index: 1000;
+        }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; }
+        
+        .stats-box { background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #eee; }
+        .stat-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95em; color: #333; }
+        .stat-value { font-weight: bold; color: var(--dark-blue); }
+        .nav-container { flex: 1; overflow-y: auto; margin-bottom: 20px; }
+        .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .q-num {
+            aspect-ratio: 1; border: 1px solid var(--border-color); border-radius: 5px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9em; background: #fff;
+        }
+        .q-num.done-correct { background-color: #e6f4ea; border-color: var(--correct-green); color: var(--correct-green); font-weight: bold; }
+        .q-num.done-wrong { background-color: #fce8e6; border-color: var(--wrong-red); color: var(--wrong-red); font-weight: bold; }
+
+        .btn-submit {
+            width: 100%; padding: 12px; background-color: var(--dark-blue); color: white;
+            border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* === QUIZ AREA === */
+        .quiz-area { flex: 1; overflow-y: auto; padding-right: 5px; padding-bottom: 20px; }
+        .question-card {
+            background: white; padding: 25px; border-radius: 12px; border: 1px solid var(--border-color);
+            margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+        }
+        .question-text { font-size: 1.1em; font-weight: 600; margin-bottom: 12px; line-height: 1.5; color: #202124; }
+        .btn-hint-toggle {
+            align-self: flex-start; background-color: white; border: 1px solid #ffb74d; color: #f57f17;
+            padding: 6px 12px; border-radius: 20px; font-size: 0.85em; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-bottom: 15px;
+        }
+        .hint-content { display: none; background-color: #fff3e0; border-left: 4px solid #ffb74d; padding: 10px 15px; margin-bottom: 15px; border-radius: 4px; font-size: 0.95em; color: #e65100; }
+        .hint-content.show { display: block; animation: fadeIn 0.3s; }
+
+        .options-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .option-btn {
+            padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 8px; background: white;
+            text-align: left; cursor: pointer; font-size: 1em; display: flex; flex-direction: column; line-height: 1.4; transition: background-color 0.2s;
+        }
+        .option-btn:active { background-color: #f1f3f4; }
+        .option-btn.disabled { cursor: default; opacity: 0.9; }
+        .option-btn.correct { background-color: #e6f4ea; border-color: var(--correct-green); color: var(--correct-green); }
+        .option-btn.wrong { background-color: #fce8e6; border-color: var(--wrong-red); color: var(--wrong-red); }
+
+        .btn-trans-toggle {
+            margin-top: 20px; align-self: flex-start; background: #f1f3f4; border: none; padding: 8px 16px;
+            border-radius: 20px; font-size: 0.9em; color: #555; display: flex; align-items: center; gap: 6px; font-weight: 500;
+        }
+        .btn-trans-toggle:disabled { opacity: 0.5; background-color: #eee; }
+        .trans-text { display: none; color: var(--trans-color); font-style: italic; font-size: 0.95em; margin-top: 5px; font-weight: normal; border-top: 1px dashed #eee; padding-top: 4px; }
+        .trans-text.show { display: block; animation: fadeIn 0.3s; }
+        .explanation-box { margin-top: 15px; padding: 15px; border-radius: 6px; background-color: #fffde7; border-left: 4px solid #fbc02d; display: none; font-size: 0.95em; line-height: 1.5; }
+
+        /* === MODAL & EVALUATION === */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;
+        }
+        .modal-content {
+            background: white; padding: 25px; border-radius: 16px; width: 100%; max-width: 650px;
+            max-height: 90vh; overflow-y: auto; text-align: left; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: zoomIn 0.3s;
+        }
+        .modal-header-score { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .modal-score { font-size: 3em; font-weight: bold; color: var(--dark-blue); }
+        .eval-section { margin-bottom: 15px; padding: 15px; border-radius: 8px; background: #f8f9fa; }
+        .eval-section h4 { margin-top: 0; margin-bottom: 8px; color: #333; }
+        .eval-ul { margin: 0; padding-left: 20px; font-size: 0.95em; color: #444; line-height: 1.5; }
+        .eval-ul li { margin-bottom: 6px; }
+        .modal-btn { padding: 12px; background: var(--dark-blue); color: white; border: none; border-radius: 8px; font-size: 1.1em; cursor: pointer; width: 100%; margin-top: 15px; font-weight:bold; }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            body { height: auto; overflow: auto; }
+            .main-container { padding: 10px; display: block; height: auto; overflow: visible; }
+            .sidebar { position: fixed; top: 0; left: 0; width: 80%; max-width: 300px; height: 100%; margin: 0; border-radius: 0; border: none; transform: translateX(-100%); box-shadow: 2px 0 10px rgba(0,0,0,0.2); }
+            .sidebar.active { transform: translateX(0); }
+            .sidebar-overlay.active { display: block; }
+            .quiz-area { padding: 0; height: auto; overflow: visible; margin-bottom: 50px; }
+            .question-card { padding: 15px; margin-bottom: 15px; }
+            .options-list { grid-template-columns: 1fr; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* === LOGIN OVERLAY === */
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 350px; text-align: center; }
+        .login-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 1em; }
+        .login-error { color: var(--wrong-red); font-size: 0.9em; margin-bottom: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2 style="margin-top: 0; color: var(--dark-blue);">Đăng nhập</h2>
+            <p style="font-size: 0.9em; color: #555;">Vui lòng nhập thông tin để làm bài</p>
+            <input type="text" id="student-name" class="login-input" placeholder="Họ và Tên của bạn" required>
+            <input type="text" id="student-class" class="login-input" placeholder="Lớp của bạn (VD: 9A1)" required>
+            <input type="password" id="student-pass" class="login-input" placeholder="Nhập mật khẩu" required>
+            <div id="login-error" class="login-error">Vui lòng nhập đủ thông tin và đúng mật khẩu!</div>
+            <button class="btn-submit" onclick="checkLogin()">Vào làm</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="header-top">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <h2 class="header-title">Bài tập tự luyện - Global Success</h2>
+        </div>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="sidebar" id="sidebar">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0 0 10px 0; color:#444">Thống kê</h3>
+                <span onclick="toggleSidebar()" style="cursor:pointer; font-size:1.5em; color:#888; padding: 5px;" class="mobile-only">✕</span>
+            </div>
+            
+            <div class="stats-box">
+                <div class="stat-item">
+                    <span>Số câu đúng:</span>
+                    <span class="stat-value"><span id="stat-correct">0</span>/<span id="stat-total">0</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>Điểm số:</span>
+                    <span class="stat-value"><span id="stat-score">0.0</span>/10</span>
+                </div>
+            </div>
+
+            <div class="nav-container">
+                <h4 style="margin:0 0 10px 0;">Danh sách câu hỏi</h4>
+                <div class="question-grid" id="q-nav"></div>
+            </div>
+
+            <button class="btn-submit" onclick="submitQuiz()">Nộp bài</button>
+        </div>
+
+        <div class="quiz-area" id="quiz-container"></div>
+    </div>
+
+    <div class="modal-overlay" id="result-modal">
+        <div class="modal-content">
+            <div class="modal-header-score">
+                <div>
+                    <h2 style="margin: 0; color: #333;">Kết quả bài làm</h2>
+                    <p style="margin: 5px 0 0 0; color: #666;">Số câu đúng: <b id="final-correct">0</b>/<span id="final-total">0</span></p>
+                </div>
+                <div class="modal-score" id="final-score">0.0</div>
+            </div>
+            
+            <!-- Vùng Đánh Giá Sư Phạm -->
+            <div class="eval-section" style="background-color: #e3f2fd;">
+                <h4 style="color: #1565c0;">📊 Mức độ nhận thức</h4>
+                <div id="eval-level" style="font-weight: 500; color: #0d47a1;">---</div>
+            </div>
+            
+            <div class="eval-section" style="background-color: #e8f5e9; border-left: 4px solid #4caf50;">
+                <h4 style="color: #2e7d32;">✨ Điểm mạnh</h4>
+                <ul class="eval-ul" id="eval-strengths"></ul>
+            </div>
+
+            <div class="eval-section" style="background-color: #fce8e6; border-left: 4px solid #d32f2f;">
+                <h4 style="color: #c62828;">⚠️ Trọng tâm bị hổng (Điểm yếu)</h4>
+                <ul class="eval-ul" id="eval-weaknesses"></ul>
+            </div>
+
+            <div class="eval-section" style="background-color: #fff8e1; border-left: 4px solid #fbc02d;">
+                <h4 style="color: #f57f17;">🎯 Định hướng học tập</h4>
+                <ul class="eval-ul" id="eval-action"></ul>
+            </div>
+            
+            <button class="modal-btn" onclick="closeModal()">Đóng & Xem lại chi tiết</button>
+        </div>
+    </div>
+
+    <script>
+        // === TỪ ĐIỂN CHẨN ĐOÁN SƯ PHẠM (MASTER FEEDBACK CONFIG) ===
+        const feedbackConfig = {
+            // Nhóm Chủ đề (Topics)
+            "topic_family": {
+                title: "Chủ đề Gia đình (Family Life)",
+                strength: "Nắm rất vững từ vựng và ngữ cảnh giao tiếp về chủ đề Gia đình.",
+                weak: "Chưa nhớ kỹ từ vựng và các tình huống giao tiếp về chủ đề Gia đình.",
+                action: "Ôn lại sơ đồ tư duy (Mindmap) từ vựng về các mối quan hệ gia đình và công việc nhà trong SGK."
+            },
+            "topic_nature": {
+                title: "Chủ đề Tự nhiên & Kỳ quan (Nature & Wonders)",
+                strength: "Vốn từ vựng phong phú khi miêu tả cảnh quan tự nhiên và các kỳ quan.",
+                weak: "Thiếu từ vựng miêu tả địa hình, thiên nhiên và các kỳ quan thế giới.",
+                action: "Lập danh sách các tính từ miêu tả cảnh đẹp (breathtaking, magnificent...) và tập đặt câu với địa danh thực tế."
+            },
+            "topic_env": {
+                title: "Chủ đề Môi trường (The Environment)",
+                strength: "Hiểu sâu các thuật ngữ chuyên môn về bảo vệ môi trường và hệ sinh thái.",
+                weak: "Hổng từ vựng chuyên ngành về môi trường, ô nhiễm và năng lượng xanh.",
+                action: "Đọc lại các bài đọc hiểu (Reading) chủ đề Environment, chú ý các cụm từ chỉ nguyên nhân - kết quả."
+            },
+            "topic_tech": {
+                title: "Chủ đề Công nghệ & Khoa học (Science & Technology)",
+                strength: "Sử dụng chính xác các từ vựng hiện đại về công nghệ, thiết bị số và AI.",
+                weak: "Gặp khó khăn với các từ vựng chuyên ngành Khoa học - Công nghệ.",
+                action: "Học từ mới thông qua việc xem các video khoa học ngắn bằng tiếng Anh (chú ý bật phụ đề)."
+            },
+            "topic_culture": {
+                title: "Chủ đề Văn hoá & Di sản (Culture & Heritage)",
+                strength: "Am hiểu từ vựng về truyền thống, phong tục và bảo tồn di sản văn hóa.",
+                weak: "Chưa nắm vững cách diễn đạt về văn hóa truyền thống và bảo tồn di sản.",
+                action: "Tổng hợp các danh từ chỉ di tích (pagoda, temple, structure) và động từ bảo tồn (preserve, restore)."
+            },
+            "topic_travel": {
+                title: "Chủ đề Du lịch & Khám phá (Travel & Tourism)",
+                strength: "Tự tin sử dụng từ vựng về đặt phòng, hỏi đường và trải nghiệm du lịch.",
+                weak: "Yếu từ vựng về các phương tiện di chuyển, địa điểm du lịch và thủ tục.",
+                action: "Thực hành viết một đoạn văn ngắn (khoảng 80 từ) lên kế hoạch cho một chuyến du lịch bằng tiếng Anh."
+            },
+            "topic_career": {
+                title: "Chủ đề Nghề nghiệp & Tương lai (Careers & The Future)",
+                strength: "Nắm vững yêu cầu công việc và từ vựng định hướng nghề nghiệp.",
+                weak: "Thiếu từ vựng chỉ nghề nghiệp mới và các kỹ năng làm việc trong tương lai.",
+                action: "Học thuộc các cụm từ chỉ kỹ năng (soft skills, teamwork) và áp dụng vào bài tập điền từ."
+            },
+            "topic_living": {
+                title: "Chủ đề Đời sống Nông thôn - Thành thị (Country & City Life)",
+                strength: "Phân biệt và miêu tả rất tốt đặc điểm đời sống nông thôn và đô thị.",
+                weak: "Chưa nhớ các tính từ so sánh nhịp sống giữa thành thị và nông thôn.",
+                action: "Vẽ bảng đối chiếu Bảng từ vựng City vs. Countryside (VD: bustling vs. tranquil) để ghi nhớ."
+            },
+            "topic_health": {
+                title: "Chủ đề Sức khỏe & Lối sống (Health & Healthy Living)",
+                strength: "Am hiểu từ vựng về chế độ dinh dưỡng, tập luyện và lối sống lành mạnh.",
+                weak: "Gặp khó khăn khi gọi tên các triệu chứng bệnh và lời khuyên sức khỏe.",
+                action: "Ôn lại cấu trúc đưa ra lời khuyên (should / ought to / had better) kết hợp từ vựng về sức khỏe."
+            },
+            "topic_community": {
+                title: "Chủ đề Cộng đồng địa phương (Local Community)",
+                strength: "Hiểu rõ từ vựng về làng nghề truyền thống và hoạt động cộng đồng.",
+                weak: "Chưa nhớ tên các làng nghề truyền thống, sản phẩm thủ công và dịch vụ công cộng.",
+                action: "Học theo cụm danh từ chỉ nghề thủ công (pottery making, artisan, lacquerware) trong SGK."
+            },
+            "topic_edu": {
+                title: "Chủ đề Học tập & Tiếng Anh (Education & English Learning)",
+                strength: "Nắm vững thuật ngữ về phương pháp học tập và kỹ năng ngôn ngữ.",
+                weak: "Thiếu từ vựng về trường lớp, thi cử và việc rèn luyện ngoại ngữ.",
+                action: "Ghi chép lại các phương pháp học từ vựng hiệu quả bằng tiếng Anh và tự áp dụng hàng ngày."
+            },
+            "topic_hobbies": {
+                title: "Chủ đề Giải trí & Sở thích (Leisure & Hobbies)",
+                strength: "Sử dụng linh hoạt từ vựng miêu tả sở thích và thời gian rảnh rỗi.",
+                weak: "Chưa thành thạo các động từ chỉ sự yêu thích đi kèm V-ing / to V.",
+                action: "Học thuộc lòng bảng động từ chỉ sở thích (fancy, adore, detest + V-ing) qua việc tự đặt câu về bản thân."
+            },
+
+            // Nhóm Từ vựng (Vocabulary Skills)
+            "skill_vocab_core": {
+                title: "Từ vựng nền tảng (Core Vocabulary)",
+                strength: "Nắm rất vững nghĩa và cách dùng của các từ vựng cốt lõi trong bài.",
+                weak: "Thiếu vốn từ vựng cơ bản, gặp khó khăn khi hiểu nghĩa của câu hỏi.",
+                action: "Dừng việc dịch word-by-word. Học lại bảng từ vựng SGK, chú ý phát âm và nghĩa trong ngữ cảnh."
+            },
+            "skill_vocab_colloc": {
+                title: "Cụm từ cố định (Collocations)",
+                strength: "Sử dụng thành thạo các cụm từ cố định tự nhiên như người bản xứ.",
+                weak: "Hổng mảng Cụm từ cố định, thường ghép từ tùy tiện theo tư duy tiếng Việt.",
+                action: "Chấm dứt học từ đơn lẻ. Khi gặp từ mới, bắt buộc phải học cả cụm (VD: học 'take pride in' thay vì chỉ học 'pride')."
+            },
+            "skill_vocab_phrasal": {
+                title: "Cụm động từ (Phrasal Verbs)",
+                strength: "Phản xạ rất tốt với các cụm động từ và giới từ đi kèm.",
+                weak: "Yếu mảng Cụm động từ, thường nhầm lẫn nghĩa khi thay đổi giới từ.",
+                action: "Lập sổ tay chuyên đề Phrasal Verbs, vẽ hình ảnh minh họa cho các giới từ (up, down, off, over) để nhớ nghĩa chuyển."
+            },
+            "skill_vocab_wordform": {
+                title: "Biến đổi từ loại (Word Form)",
+                strength: "Phân tích cấu trúc câu tốt, nhận diện chính xác Danh - Động - Tính - Trạng.",
+                weak: "Hay nhầm lẫn giữa các từ loại hoặc từ có vỏ chữ giống nhau.",
+                action: "Rèn tính cẩn thận. Học thuộc các hậu tố từ loại (VD: -tion là danh từ, -ive là tính từ) và xác định từ loại trước khi chọn đáp án."
+            },
+
+            // Nhóm Ngữ pháp (Grammar Skills)
+            "skill_gram_tense": {
+                title: "Các thì trong Tiếng Anh (Tenses)",
+                strength: "Chia thì chính xác, nhận diện tốt dấu hiệu thời gian trong câu.",
+                weak: "Chưa nắm vững công thức và cách dùng của các thì căn bản.",
+                action: "Vẽ trục thời gian (Timeline) cho các thì, học thuộc lòng các trạng từ nhận biết (yesterday, since, tomorrow...)."
+            },
+            "skill_gram_passive": {
+                title: "Câu bị động (Passive Voice)",
+                strength: "Chuyển đổi thành thạo cấu trúc chủ động sang bị động ở các thì.",
+                weak: "Thường quên cấu trúc 'To be + V3/ed' hoặc chia sai động từ To be.",
+                action: "Luyện tập chuyên đề Câu bị động. Luôn xác định tân ngữ (Object) và thì của câu chủ động trước khi làm bài."
+            },
+            "skill_gram_reported": {
+                title: "Câu tường thuật (Reported Speech)",
+                strength: "Nắm vững quy tắc lùi thì và đổi ngôi trong câu tường thuật.",
+                weak: "Hay quên 'lùi thì' hoặc chưa đổi trạng từ chỉ thời gian/nơi chốn.",
+                action: "Học thuộc bảng chuyển đổi trạng từ (now -> then, tomorrow -> the next day) và quy tắc lùi 1 thì về quá khứ."
+            },
+            "skill_gram_relative": {
+                title: "Mệnh đề quan hệ (Relative Clauses)",
+                strength: "Sử dụng chính xác các đại từ quan hệ (who, which, that, where, whose).",
+                weak: "Nhầm lẫn chức năng của các đại từ quan hệ hoặc dùng sai dấu phẩy.",
+                action: "Làm bài tập nối 2 câu thành 1 câu dùng mệnh đề quan hệ. Nhớ quy tắc: 'who' cho người, 'which' cho vật, 'whose' chỉ sở hữu."
+            },
+            "skill_gram_conditional": {
+                title: "Câu điều kiện (Conditionals)",
+                strength: "Phân biệt và áp dụng rất tốt câu điều kiện loại 1, 2 và 3.",
+                weak: "Nhầm lẫn công thức giữa các loại câu điều kiện, đặc biệt là loại 2.",
+                action: "Ghi nhớ công thức lùi thì: Loại 1 (Có thể xảy ra -> HTĐ + TlĐ), Loại 2 (Không có thật ở hiện tại -> QKĐ + Would + V)."
+            },
+            "skill_gram_wish": {
+                title: "Cấu trúc Câu ước (Wish / If only)",
+                strength: "Thành thạo cấu trúc giả định với Wish ở hiện tại và tương lai.",
+                weak: "Quên quy tắc lùi thì sau động từ Wish.",
+                action: "Nhớ thần chú 'Ước là phải lùi thì': Ước cho hiện tại dùng Quá khứ đơn (Be -> were cho mọi ngôi)."
+            },
+            "skill_gram_adverbial": {
+                title: "Mệnh đề trạng ngữ (Adverbial Clauses)",
+                strength: "Kết nối câu logic bằng các mệnh đề chỉ nguyên nhân, kết quả, thời gian.",
+                weak: "Chưa hiểu nghĩa của các liên từ nối mệnh đề (although, because, when...).",
+                action: "Phân loại liên từ theo nhóm ý nghĩa: Nhượng bộ (Although/Even though), Nguyên nhân (Because/As/Since)."
+            },
+            "skill_gram_comparison": {
+                title: "Cấu trúc So sánh (Comparisons)",
+                strength: "Vận dụng tốt so sánh hơn, so sánh nhất và so sánh kép (The more... the more).",
+                weak: "Chia sai tính từ ngắn/dài hoặc nhầm lẫn giữa so sánh hơn và so sánh nhất.",
+                action: "Học thuộc bảng tính từ bất quy tắc (good -> better -> best) và nhận diện từ khóa 'than' (so sánh hơn), 'the' (so sánh nhất)."
+            },
+            "skill_gram_modal": {
+                title: "Động từ khuyết thiếu (Modal Verbs)",
+                strength: "Hiểu sắc thái biểu cảm của can, must, should, have to, might...",
+                weak: "Dùng sai động từ khuyết thiếu trong các tình huống đưa lời khuyên, bắt buộc.",
+                action: "Ghi nhớ sau Modal Verb luôn là Động từ nguyên thể (V-inf). Phân biệt 'must' (tự bắt buộc) và 'have to' (ngoại cảnh bắt buộc)."
+            },
+            "skill_gram_article": {
+                title: "Mạo từ (Articles: A / An / The / Zero)",
+                strength: "Sử dụng mạo từ chuẩn xác theo danh từ xác định và chưa xác định.",
+                weak: "Thường bỏ quên mạo từ hoặc dùng 'the' trước danh từ chung chưa xác định.",
+                action: "Nhớ quy tắc: 'A/An' dùng cho lần đầu nhắc đến (số ít), 'The' dùng cho vật duy nhất hoặc cả người nói và nghe đều đã biết."
+            },
+            "skill_gram_quantifier": {
+                title: "Lượng từ (Quantifiers)",
+                strength: "Phân biệt chính xác much/many, a few/a little, some/any.",
+                weak: "Nhầm lẫn giữa danh từ đếm được và không đếm được khi đi với lượng từ.",
+                action: "Lập 2 cột danh từ Đếm được (Many, A few) và Không đếm được (Much, A little) để tự sắp xếp từ vựng."
+            },
+            "skill_gram_connector": {
+                title: "Từ nối & Liên từ (Connectors & Conjunctions)",
+                strength: "Tạo sự mạch lạc cho câu bằng từ nối (however, therefore, moreover...).",
+                weak: "Dùng sai từ nối chỉ sự tương phản hoặc kết quả, đặt sai vị trí dấu câu.",
+                action: "Chú ý dấu câu: 'However, Therefore' thường đứng sau dấu chấm và trước dấu phẩy. Luyện tập chọn từ nối theo ngữ cảnh logic."
+            }
+        };
+
+        // === DỮ LIỆU CAU HỎI (TÍCH HỢP DUAL-TAGS & 3S EXPLANATION) ===
+        const quizData = [
+  {
+    "q": "Phong: I think we’re _______. Let’s ask that girl over there.",
+    "qVi": "Phong: Mình nghĩ chúng ta bị _______ rồi. Hãy hỏi cô gái ở đằng kia xem sao.",
+    "key": ["ask that girl over there"],
+    "opts": ["fine", "lost", "exciting", "noisy"],
+    "optsVi": ["ổn", "lạc đường", "thú vị", "ồn ào"],
+    "correct": 1,
+    "exp": "Hành động 'ask that girl over there' (hỏi đường cô gái đằng kia) chỉ ra rằng họ đang bị <b>lost</b> (lạc đường).",
+    "tags": ["topic_travel", "skill_vocab_core"]
+  },
+  {
+    "q": "First, _______ the road, and then turn left.",
+    "qVi": "Đầu tiên, _______ đường, và sau đó rẽ trái.",
+    "key": ["the road", "turn left"],
+    "opts": ["cross", "go", "take", "buy"],
+    "optsVi": ["băng qua", "đi", "lấy / rẽ", "mua"],
+    "correct": 0,
+    "exp": "Cụm động từ cố định chỉ đường: <b>cross the road</b> có nghĩa là <i>'băng qua đường / đi sang đường'</i>.",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "Excuse me? Can you _______ us the way to Tan Ky House?",
+    "qVi": "Xin lỗi? Bạn có thể _______ cho chúng tôi đường đến Nhà cổ Tấn Ký được không?",
+    "key": ["us the way"],
+    "opts": ["say", "speak", "tell", "talk"],
+    "optsVi": ["nói (ra lời)", "nói (ngôn ngữ)", "chỉ / bảo / kể", "trò chuyện"],
+    "correct": 2,
+    "exp": "Cấu trúc hỏi đường thông dụng: <b>tell someone the way to...</b> (chỉ đường cho ai đến đâu).",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "Go _______ . Take the second turning on the left.",
+    "qVi": "Hãy đi _______ . Rẽ ở ngã rẽ thứ hai bên trái.",
+    "key": ["Go", "Take the second turning"],
+    "opts": ["along", "straight", "past", "right"],
+    "optsVi": ["dọc theo", "thẳng", "vượt qua", "phải"],
+    "correct": 1,
+    "exp": "Cụm từ chỉ đường cơ bản: <b>go straight</b> mang nghĩa là <i>'đi thẳng'</i>. 'Along' cần đi kèm một danh từ (vd: go along the street).",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "To get to Ong Pagoda, go _______ the street for five minutes.",
+    "qVi": "Để đến Chùa Ông, hãy đi _______ con phố khoảng năm phút.",
+    "key": ["go", "the street"],
+    "opts": ["along", "out", "at", "on"],
+    "optsVi": ["dọc theo", "ra ngoài", "tại", "trên"],
+    "correct": 0,
+    "exp": "Cụm động từ <b>go along the street</b> có nghĩa là <i>'đi dọc theo con phố'</i>.",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "Take the second _______ on the left, and then turn right.",
+    "qVi": "Rẽ ở _______ thứ hai bên trái, và sau đó rẽ phải.",
+    "key": ["Take the second", "on the left"],
+    "opts": ["road", "street", "turning", "way"],
+    "optsVi": ["con đường", "con phố", "ngã rẽ", "lối đi"],
+    "correct": 2,
+    "exp": "Cấu trúc chỉ đường: <b>take the first/second turning</b> có nghĩa là <i>'rẽ ở ngã rẽ thứ nhất/thứ hai'</i>.",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "Wait! _______ up, Phong?",
+    "qVi": "Đợi đã! Có chuyện gì vậy, Phong?",
+    "key": ["up"],
+    "opts": ["How", "What’s", "Where’s", "Who’s"],
+    "optsVi": ["Như thế nào", "Cái gì", "Ở đâu", "Ai"],
+    "correct": 1,
+    "exp": "Câu giao tiếp thông dụng: <b>What's up?</b> được dùng để hỏi <i>'Có chuyện gì vậy? / Có bề gì thế?'</i>.",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "The _______ is on your right. It’s next to the museum.",
+    "qVi": "Ngôi _______ ở bên phải của bạn. Nó nằm cạnh bảo tàng.",
+    "key": ["next to the museum"],
+    "opts": ["temple", "square", "cathedral", "gym"],
+    "optsVi": ["ngôi đền", "quảng trường", "nhà thờ lớn", "phòng thể hình"],
+    "correct": 0,
+    "exp": "Trong ngữ cảnh phố cổ (như Hội An), bảo tàng (museum) thường nằm cạnh các di tích lịch sử như <b>temple</b> (ngôi đền/đình).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Go _______ of the station. Take the first turning on the right.",
+    "qVi": "Hãy đi _______ khỏi nhà ga. Rẽ ở ngã rẽ đầu tiên bên tay phải.",
+    "key": ["Go", "of the station"],
+    "opts": ["in", "out", "along", "straight"],
+    "optsVi": ["vào trong", "ra ngoài", "dọc theo", "thẳng"],
+    "correct": 1,
+    "exp": "Cụm động từ <b>go out of + địa điểm</b> có nghĩa là <i>'đi ra khỏi nơi nào đó'</i> (ở đây là đi ra khỏi nhà ga).",
+    "tags": ["topic_travel", "skill_vocab_phrasal"]
+  },
+  {
+    "q": "Could you tell me the way to the _______, please? I want to watch a movie.",
+    "qVi": "Bạn có thể chỉ cho tôi đường đến _______ được không? Tôi muốn xem một bộ phim.",
+    "key": ["want to watch a movie"],
+    "opts": ["cinema", "bakery", "pharmacy", "grocery"],
+    "optsVi": ["rạp chiếu phim", "tiệm bánh mì", "hiệu thuốc", "cửa hàng tạp hóa"],
+    "correct": 0,
+    "exp": "Mục đích 'watch a movie' (xem phim) chỉ địa điểm cần tìm đến là <b>cinema</b> (rạp chiếu phim).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Shall we go to Chua Cau _______? - OK, sure.",
+    "qVi": "Chúng ta đến Chùa Cầu _______ nhé? - OK, chắc chắn rồi.",
+    "key": ["Shall we go", "OK, sure"],
+    "opts": ["first", "then", "after that", "finally"],
+    "optsVi": ["đầu tiên / trước", "sau đó", "sau việc đó", "cuối cùng"],
+    "correct": 0,
+    "exp": "Để đề xuất điểm đến đầu tiên trong một hành trình, ta dùng trạng từ <b>first</b> (trước tiên / đầu tiên).",
+    "tags": ["topic_travel", "skill_vocab_core"]
+  },
+  {
+    "q": "Go _______ this street. The post office is on your left.",
+    "qVi": "Đi _______ con phố này. Bưu điện nằm ở bên trái của bạn.",
+    "key": ["Go", "this street"],
+    "opts": ["past", "along", "out", "straight"],
+    "optsVi": ["đi ngang qua", "dọc theo", "ra ngoài", "thẳng"],
+    "correct": 1,
+    "exp": "Cụm từ <b>go along + tên đường</b> mang nghĩa là <i>'đi dọc theo con phố'</i>.",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "Turn left and then right. It’s _______ Tan Ky House.",
+    "qVi": "Rẽ trái và sau đó rẽ phải. Nó nằm _______ Nhà cổ Tấn Ký.",
+    "key": ["Tan Ky House"],
+    "opts": ["at", "on", "near", "in"],
+    "optsVi": ["tại", "trên", "gần", "trong"],
+    "correct": 2,
+    "exp": "Giới từ chỉ vị trí tương đối phù hợp nhất trong ngữ cảnh chỉ đường là <b>near</b> (nằm gần với Nhà cổ Tấn Ký).",
+    "tags": ["topic_travel", "skill_vocab_core"]
+  },
+  {
+    "q": "Finally, go to Hoa Nhap Workshop to _______ some presents.",
+    "qVi": "Cuối cùng, hãy đến Xưởng Hòa Nhập để _______ một vài món quà.",
+    "key": ["some presents"],
+    "opts": ["buy", "sell", "tell", "give"],
+    "optsVi": ["mua", "bán", "kể", "tặng"],
+    "correct": 0,
+    "exp": "Khách du lịch đến các xưởng thủ công (workshop) thường với mục đích <b>buy</b> (mua) quà lưu niệm (presents).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Excuse me. Where’s the _______ post office, please?",
+    "qVi": "Xin lỗi. Bưu điện _______ ở đâu vậy?",
+    "key": ["Where’s the", "post office"],
+    "opts": ["near", "nearest", "nearer", "nearly"],
+    "optsVi": ["gần (tính từ)", "gần nhất (so sánh nhất)", "gần hơn (so sánh hơn)", "gần như (trạng từ)"],
+    "correct": 1,
+    "exp": "Khi hỏi đường tìm một địa điểm tiện lợi nhất, ta dùng cấu trúc so sánh nhất <b>the nearest + N</b> (địa điểm gần nhất).",
+    "tags": ["topic_community", "skill_gram_comparison"]
+  },
+  {
+    "q": "Nick is listening to an _______ guide to Hoi An.",
+    "qVi": "Nick đang nghe một bản hướng dẫn _______ về Hội An.",
+    "key": ["listening to an", "guide"],
+    "opts": ["video", "map", "audio", "photo"],
+    "optsVi": ["video", "bản đồ", "âm thanh / băng ghi âm", "bức ảnh"],
+    "correct": 2,
+    "exp": "Động từ 'listen' (nghe) và mạo từ 'an' đòi hỏi danh từ bắt đầu bằng nguyên âm, kết hợp tạo thành cụm <b>audio guide</b> (bản hướng dẫn bằng âm thanh).",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "The bakery is _______ the amusement park.",
+    "qVi": "Tiệm bánh mì nằm _______ công viên giải trí.",
+    "key": ["The bakery is", "the amusement park"],
+    "opts": ["opposite", "on", "between", "at"],
+    "optsVi": ["đối diện", "trên", "ở giữa", "tại"],
+    "correct": 0,
+    "exp": "Giới từ <b>opposite</b> (đối diện) nối hai địa điểm trực tiếp mà không cần 'to'. 'Between' cần có 'and' nối 2 vật.",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Take the first turning _______ the right.",
+    "qVi": "Rẽ ở ngã rẽ đầu tiên bên tay _______.",
+    "key": ["turning", "the right"],
+    "opts": ["in", "on", "at", "to"],
+    "optsVi": ["trong", "trên", "tại", "đến"],
+    "correct": 1,
+    "exp": "Cụm từ chỉ phương hướng luôn đi với giới từ 'on': <b>on the right / on the left</b> (ở bên phải / ở bên trái).",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "_______ we go by bus? - No, let’s go by taxi.",
+    "qVi": "Chúng ta đi bằng xe buýt _______? - Không, hãy đi bằng taxi đi.",
+    "key": ["we go by bus", "let’s go by taxi"],
+    "opts": ["Shall", "Will", "Do", "Are"],
+    "optsVi": ["Sẽ / Chúng ta hãy... nhé", "Sẽ", "Trợ động từ", "To be"],
+    "correct": 0,
+    "exp": "Cấu trúc đưa ra lời rủ rê hoặc đề nghị: <b>Shall we + V-inf?</b> (Chúng ta cùng làm gì nhé?).",
+    "tags": ["topic_travel", "skill_gram_modal"]
+  },
+  {
+    "q": "How _______ does it take to get there? - About fifteen minutes.",
+    "qVi": "Mất bao _______ để đến được đó? - Khoảng mười lăm phút.",
+    "key": ["How", "does it take", "fifteen minutes"],
+    "opts": ["far", "long", "much", "many"],
+    "optsVi": ["xa", "lâu / dài", "nhiều", "nhiều"],
+    "correct": 1,
+    "exp": "Cấu trúc hỏi về thời gian di chuyển: <b>How long does it take...?</b> (Mất bao lâu để...). Câu trả lời 'fifteen minutes' (15 phút) khẳng định hỏi về thời gian.",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  },
+  {
+    "q": "I live in the _______ of Da Nang City. It's outside the city centre.",
+    "qVi": "Tôi sống ở vùng _______ của thành phố Đà Nẵng. Nó nằm ngoài trung tâm thành phố.",
+    "key": ["outside the city centre"],
+    "opts": ["suburbs", "square", "palace", "temple"],
+    "optsVi": ["vùng ngoại ô", "quảng trường", "cung điện", "ngôi đền"],
+    "correct": 0,
+    "exp": "Khu vực nằm bên ngoài trung tâm thành phố (outside the city centre) được gọi là <b>suburbs</b> (vùng ngoại ô).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "My neighbourhood is very _______. There are many things to do.",
+    "qVi": "Khu dân cư của tôi rất _______. Có rất nhiều điều thú vị để làm.",
+    "key": ["There are many things to do"],
+    "opts": ["exciting", "boring", "polluted", "narrow"],
+    "optsVi": ["thú vị / sôi động", "nhàm chán", "ô nhiễm", "chật hẹp"],
+    "correct": 0,
+    "exp": "Việc có 'many things to do' (nhiều hoạt động để làm) khiến khu dân cư trở nên <b>exciting</b> (sôi động, thú vị).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "It's great for _______ activities because it has parks and beaches.",
+    "qVi": "Nơi đây rất tuyệt cho các hoạt động _______ vì nó có nhiều công viên và bãi biển.",
+    "key": ["activities because it has parks and beaches"],
+    "opts": ["indoor", "outdoor", "historic", "modern"],
+    "optsVi": ["trong nhà", "ngoài trời", "thuộc về lịch sử", "hiện đại"],
+    "correct": 1,
+    "exp": "Công viên và bãi biển là những địa điểm phục vụ cho các <b>outdoor activities</b> (các hoạt động ngoài trời).",
+    "tags": ["topic_hobbies", "skill_vocab_colloc"]
+  },
+  {
+    "q": "The weather is fine and the beaches are _______.",
+    "qVi": "Thời tiết rất đẹp và các bãi biển thì _______.",
+    "key": ["weather is fine", "beaches are"],
+    "opts": ["sandy", "noisy", "crowded", "expensive"],
+    "optsVi": ["nhiều cát / bờ cát đẹp", "ồn ào", "đông đúc", "đắt đỏ"],
+    "correct": 0,
+    "exp": "Để song hành với từ tích cực 'fine' (đẹp), thuộc tính tích cực nhất miêu tả bãi biển là <b>sandy</b> (những bãi cát trải dài/nhiều cát).",
+    "tags": ["topic_nature", "skill_vocab_core"]
+  },
+  {
+    "q": "The people here are _______ than in other places.",
+    "qVi": "Con người ở đây _______ hơn ở những nơi khác.",
+    "key": ["people here", "than in other places"],
+    "opts": ["boring", "friendlier", "polluted", "terrible"],
+    "optsVi": ["nhàm chán", "thân thiện hơn", "bị ô nhiễm", "tồi tệ"],
+    "correct": 1,
+    "exp": "Dấu hiệu 'than' yêu cầu tính từ so sánh hơn. <b>friendlier</b> (thân thiện hơn) là hình thức so sánh hơn của tính từ 2 âm tiết kết thúc bằng -y (friendly).",
+    "tags": ["topic_community", "skill_gram_comparison"]
+  },
+  {
+    "q": "There are many modern buildings and _______ in this city.",
+    "qVi": "Có rất nhiều tòa nhà hiện đại và _______ trong thành phố này.",
+    "key": ["modern buildings and"],
+    "opts": ["offices", "pagodas", "temples", "cathedrals"],
+    "optsVi": ["văn phòng", "ngôi chùa", "ngôi đền", "nhà thờ lớn"],
+    "correct": 0,
+    "exp": "Tòa nhà hiện đại (modern buildings) thường đi đôi với các <b>offices</b> (khu văn phòng/tòa nhà văn phòng). Các đáp án còn lại là công trình tôn giáo cổ.",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "The streets are busy and _______. There are too many people.",
+    "qVi": "Đường phố nhộn nhịp và _______. Có quá nhiều người.",
+    "key": ["busy and", "too many people"],
+    "opts": ["peaceful", "quiet", "crowded", "fantastic"],
+    "optsVi": ["thanh bình", "yên tĩnh", "đông đúc", "tuyệt vời"],
+    "correct": 2,
+    "exp": "Cụm 'too many people' (quá nhiều người) giải thích cho tính từ <b>crowded</b> (đông đúc, chật cứng).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "My city is very _______. There is a lot of traffic all day.",
+    "qVi": "Thành phố của tôi rất _______. Có rất nhiều xe cộ qua lại cả ngày.",
+    "key": ["a lot of traffic all day"],
+    "opts": ["quiet", "peaceful", "noisy", "boring"],
+    "optsVi": ["yên tĩnh", "thanh bình", "ồn ào", "nhàm chán"],
+    "correct": 2,
+    "exp": "Lượng giao thông xe cộ lớn (a lot of traffic) sẽ gây ra tiếng ồn, làm cho thành phố trở nên <b>noisy</b> (ồn ào).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "It's a _______ place to live in. Everyone is active.",
+    "qVi": "Đó là một nơi _______ để sống. Mọi người đều rất năng động.",
+    "key": ["place to live in", "Everyone is active"],
+    "opts": ["lively", "terrible", "expensive", "narrow"],
+    "optsVi": ["sống động / nhộn nhịp", "tồi tệ", "đắt đỏ", "chật hẹp"],
+    "correct": 0,
+    "exp": "Môi trường mà mọi người đều năng động (active) thì đó là một môi trường <b>lively</b> (sống động, nhộn nhịp).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "There are lots of trees growing. It's a _______ place to be.",
+    "qVi": "Có rất nhiều cây xanh đang mọc. Đó là một nơi _______ để đến.",
+    "key": ["lots of trees growing", "place to be"],
+    "opts": ["fantastic", "boring", "polluted", "inconvenient"],
+    "optsVi": ["tuyệt vời", "nhàm chán", "bị ô nhiễm", "bất tiện"],
+    "correct": 0,
+    "exp": "Cây xanh nhiều mang lại cảm giác tích cực, nên đó là một nơi <b>fantastic</b> (tuyệt vời).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Is your neighbourhood _______? - No, it's very noisy.",
+    "qVi": "Khu phố của bạn có _______ không? - Không, nó rất ồn ào.",
+    "key": ["No, it's very noisy"],
+    "opts": ["quiet", "crowded", "busy", "modern"],
+    "optsVi": ["yên tĩnh", "đông đúc", "bận rộn", "hiện đại"],
+    "correct": 0,
+    "exp": "Để trả lời 'Không, nó rất ồn ào' (No, it's very noisy), câu hỏi phải mang nghĩa ngược lại là <b>quiet</b> (yên tĩnh).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Living in the countryside is more _______ than living in a city.",
+    "qVi": "Sống ở nông thôn thì _______ hơn so với sống ở thành phố.",
+    "key": ["countryside", "more", "than living in a city"],
+    "opts": ["peaceful", "noisy", "crowded", "busy"],
+    "optsVi": ["thanh bình", "ồn ào", "đông đúc", "bận rộn / nhộn nhịp"],
+    "correct": 0,
+    "exp": "Đặc trưng nổi bật của vùng nông thôn khi so sánh với thành phố là sự <b>peaceful</b> (thanh bình, yên ả).",
+    "tags": ["topic_living", "skill_gram_comparison"]
+  },
+  {
+    "q": "A house in a city is normally more _______ than a house in the countryside.",
+    "qVi": "Một ngôi nhà ở thành phố thường _______ hơn so với một ngôi nhà ở nông thôn.",
+    "key": ["house in a city is normally more", "than a house in the countryside"],
+    "opts": ["cheap", "expensive", "narrow", "quiet"],
+    "optsVi": ["rẻ", "đắt đỏ", "chật hẹp (tính từ ngắn)", "yên tĩnh (tính từ ngắn)"],
+    "correct": 1,
+    "exp": "Cấu trúc so sánh hơn với tính từ dài 'more + adj + than' yêu cầu một tính từ dài: <b>expensive</b> (đắt đỏ). 'Narrow' và 'quiet' thêm đuôi -er.",
+    "tags": ["topic_living", "skill_gram_comparison"]
+  },
+  {
+    "q": "The air is _______ because there are too many cars and factories.",
+    "qVi": "Không khí bị _______ vì có quá nhiều xe cộ và nhà máy.",
+    "key": ["air is", "too many cars and factories"],
+    "opts": ["polluted", "fresh", "clean", "peaceful"],
+    "optsVi": ["ô nhiễm", "trong lành", "sạch sẽ", "thanh bình"],
+    "correct": 0,
+    "exp": "Sự xuất hiện của nhiều xe cộ và nhà máy (cars and factories) làm cho không khí bị <b>polluted</b> (ô nhiễm).",
+    "tags": ["topic_env", "skill_vocab_core"]
+  },
+  {
+    "q": "The streets are _______, so cars cannot go through easily.",
+    "qVi": "Các con đường quá _______, nên ô tô không thể đi qua lại dễ dàng.",
+    "key": ["streets are", "cars cannot go through easily"],
+    "opts": ["wide", "narrow", "modern", "fantastic"],
+    "optsVi": ["rộng rãi", "chật hẹp", "hiện đại", "tuyệt vời"],
+    "correct": 1,
+    "exp": "Việc ô tô khó lưu thông (cannot go through easily) chứng tỏ đường phố rất <b>narrow</b> (chật hẹp).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "This art _______ has many beautiful paintings.",
+    "qVi": "_______ nghệ thuật này có rất nhiều bức tranh đẹp.",
+    "key": ["art", "beautiful paintings"],
+    "opts": ["gallery", "railway", "station", "pharmacy"],
+    "optsVi": ["phòng trưng bày / triển lãm", "đường sắt", "nhà ga", "hiệu thuốc"],
+    "correct": 0,
+    "exp": "Cụm danh từ cố định: <b>art gallery</b> có nghĩa là <i>'phòng trưng bày / triển lãm tranh nghệ thuật'</i>.",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "We can pray at the _______ or pagoda.",
+    "qVi": "Chúng ta có thể cầu nguyện tại _______ hoặc chùa.",
+    "key": ["pray at the", "or pagoda"],
+    "opts": ["temple", "workshop", "bakery", "cinema"],
+    "optsVi": ["ngôi đền", "xưởng / phân xưởng", "tiệm bánh mì", "rạp chiếu phim"],
+    "correct": 0,
+    "exp": "Hành động cầu nguyện (pray) diễn ra ở các nơi tâm linh như chùa (pagoda) hoặc <b>temple</b> (ngôi đền/đình).",
+    "tags": ["topic_culture", "skill_vocab_core"]
+  },
+  {
+    "q": "The _______ is a large open area in the centre of a town.",
+    "qVi": "_______ là một không gian mở rộng lớn nằm ở trung tâm của một thị trấn.",
+    "key": ["large open area in the centre of a town"],
+    "opts": ["square", "suburb", "memorial", "palace"],
+    "optsVi": ["quảng trường", "ngoại ô", "đài tưởng niệm", "cung điện"],
+    "correct": 0,
+    "exp": "Định nghĩa của <b>square</b> (quảng trường) là một khoảng không gian mở rộng lớn (large open area) thường nằm ở trung tâm thị trấn/thành phố.",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "You can buy bread at the _______ near my house.",
+    "qVi": "Bạn có thể mua bánh mì tại _______ gần nhà tôi.",
+    "key": ["buy bread at the"],
+    "opts": ["bakery", "pharmacy", "grocery", "gallery"],
+    "optsVi": ["tiệm bánh mì", "hiệu thuốc", "tiệm tạp hóa", "phòng triển lãm"],
+    "correct": 0,
+    "exp": "Nơi bán bánh mì (bread) được gọi là <b>bakery</b> (tiệm bánh mì).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Go to the _______ if you need to buy medicine.",
+    "qVi": "Hãy đến _______ nếu bạn cần mua thuốc chữa bệnh.",
+    "key": ["buy medicine"],
+    "opts": ["pharmacy", "cathedral", "museum", "workshop"],
+    "optsVi": ["hiệu thuốc", "nhà thờ lớn", "bảo tàng", "xưởng"],
+    "correct": 0,
+    "exp": "Thuốc chữa bệnh (medicine) được bán ở <b>pharmacy</b> (hiệu thuốc / quầy thuốc).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "All the shops are under one _______ . It is very convenient for customers.",
+    "qVi": "Tất cả các cửa hàng đều nằm dưới cùng một _______ . Nó rất thuận tiện cho khách hàng.",
+    "key": ["under one"],
+    "opts": ["roof", "house", "building", "street"],
+    "optsVi": ["mái nhà", "ngôi nhà", "tòa nhà", "con đường"],
+    "correct": 0,
+    "exp": "Cụm từ <b>under one roof</b> có nghĩa là <i>'dưới cùng một mái nhà / cùng trong một tòa nhà chung'</i> (thường nói về trung tâm thương mại).",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "Customers will shop in _______ and won't notice the weather.",
+    "qVi": "Khách hàng sẽ mua sắm trong sự _______ và sẽ không cần bận tâm đến thời tiết.",
+    "key": ["shop in", "won't notice the weather"],
+    "opts": ["comfort", "exciting", "noisy", "convenience"],
+    "optsVi": ["sự thoải mái / tiện nghi", "thú vị (tính từ)", "ồn ào (tính từ)", "sự tiện lợi"],
+    "correct": 0,
+    "exp": "Giới từ 'in' cần một danh từ. Cụm từ <b>in comfort</b> mang nghĩa là <i>'trong sự thoải mái / tiện nghi'</i>, giúp khách hàng không bị ảnh hưởng bởi thời tiết bên ngoài.",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "The mall is very _______ from the present shopping area.",
+    "qVi": "Trung tâm thương mại này rất _______ so với khu vực mua sắm hiện tại.",
+    "key": ["very", "from"],
+    "opts": ["different", "same", "like", "near"],
+    "optsVi": ["khác biệt", "giống (thường dùng: the same as)", "giống như", "gần"],
+    "correct": 0,
+    "exp": "Tính từ luôn đi với giới từ 'from' để chỉ sự so sánh: <b>different from</b> (khác biệt so với).",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "The owners of small stores think the mall will _______ their business.",
+    "qVi": "Các chủ cửa hàng nhỏ nghĩ rằng trung tâm thương mại sẽ _______ hoạt động kinh doanh của họ.",
+    "key": ["mall will", "their business"],
+    "opts": ["take", "give", "make", "buy"],
+    "optsVi": ["lấy đi / chiếm mất", "cho", "làm / tạo ra", "mua"],
+    "correct": 0,
+    "exp": "Cụm từ <b>take one's business</b> mang nghĩa là <i>'lấy đi khách hàng / chiếm mất việc làm ăn kinh doanh của ai'</i>.",
+    "tags": ["topic_career", "skill_vocab_colloc"]
+  },
+  {
+    "q": "New stores will offer a wider _______ of products at cheaper prices.",
+    "qVi": "Các cửa hàng mới sẽ cung cấp một _______ sản phẩm rộng hơn với giá rẻ hơn.",
+    "key": ["offer a wider", "of products"],
+    "opts": ["selection", "bag", "roof", "shop"],
+    "optsVi": ["sự lựa chọn", "túi", "mái nhà", "cửa hàng"],
+    "correct": 0,
+    "exp": "Cụm từ cố định: <b>a wide selection of + N</b> có nghĩa là <i>'sự đa dạng/phong phú các sự lựa chọn về cái gì'</i>.",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "They have organized a community _______ to discuss the situation.",
+    "qVi": "Họ đã tổ chức một _______ cộng đồng để thảo luận về tình hình.",
+    "key": ["organized a community", "to discuss the situation"],
+    "opts": ["meeting", "gallery", "workshop", "office"],
+    "optsVi": ["cuộc họp", "phòng trưng bày", "xưởng", "văn phòng"],
+    "correct": 0,
+    "exp": "Để thảo luận (discuss) thì người ta phải tổ chức một <b>community meeting</b> (cuộc họp cộng đồng).",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "I’m having a _______ time at Cua Lo Beach now. Everything is great.",
+    "qVi": "Tôi đang có một khoảng thời gian _______ tại bãi biển Cửa Lò lúc này. Mọi thứ đều tuyệt vời.",
+    "key": ["having a", "time", "Everything is great"],
+    "opts": ["great", "terrible", "boring", "narrow"],
+    "optsVi": ["tuyệt vời", "tồi tệ", "nhàm chán", "chật hẹp"],
+    "correct": 0,
+    "exp": "Vế sau 'Everything is great' chỉ rõ rằng người nói đang trải qua một <b>great time</b> (khoảng thời gian tuyệt vời).",
+    "tags": ["topic_travel", "skill_vocab_core"]
+  },
+  {
+    "q": "The seafood here is _______ and cheap.",
+    "qVi": "Hải sản ở đây _______ và rẻ.",
+    "key": ["seafood here is", "and cheap"],
+    "opts": ["delicious", "noisy", "crowded", "historic"],
+    "optsVi": ["ngon miệng", "ồn ào", "đông đúc", "thuộc về lịch sử"],
+    "correct": 0,
+    "exp": "Tính từ duy nhất trong các lựa chọn dùng để miêu tả đồ ăn (seafood) là <b>delicious</b> (thơm ngon).",
+    "tags": ["topic_travel", "skill_vocab_core"]
+  },
+  {
+    "q": "The streets are _______ with less traffic.",
+    "qVi": "Đường phố trở nên _______ với ít xe cộ qua lại hơn.",
+    "key": ["streets are", "with less traffic"],
+    "opts": ["wide", "narrow", "noisy", "polluted"],
+    "optsVi": ["rộng rãi / thoáng đãng", "chật hẹp", "ồn ào", "ô nhiễm"],
+    "correct": 0,
+    "exp": "Ít xe cộ qua lại (less traffic) sẽ khiến mặt đường phố có cảm giác <b>wide</b> (rộng rãi, thông thoáng hơn).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Is living in a city more _______ than living in the countryside?",
+    "qVi": "Sống ở thành phố có _______ hơn sống ở nông thôn không?",
+    "key": ["living in a city more", "than living in the countryside"],
+    "opts": ["exciting", "boring", "peaceful", "quiet"],
+    "optsVi": ["sôi động / thú vị", "nhàm chán", "thanh bình", "yên tĩnh"],
+    "correct": 0,
+    "exp": "Khi so sánh thành phố với nông thôn, tính chất tiêu biểu của thành phố là sự <b>exciting</b> (sôi động, náo nhiệt, nhiều hoạt động vui chơi).",
+    "tags": ["topic_living", "skill_gram_comparison"]
+  },
+  {
+    "q": "The square in Ha Noi is _______ than the square in Hoi An.",
+    "qVi": "Quảng trường ở Hà Nội thì _______ hơn quảng trường ở Hội An.",
+    "key": ["is", "than"],
+    "opts": ["bigger", "smaller", "big", "more big"],
+    "optsVi": ["lớn hơn", "nhỏ hơn", "lớn", "sai ngữ pháp"],
+    "correct": 0,
+    "exp": "Cấu trúc so sánh hơn của tính từ ngắn 'big' là <b>bigger</b> (nhân đôi phụ âm 'g' và thêm -er). Xét về thực tế, quảng trường ở Hà Nội (Ba Đình) lớn hơn ở Hội An.",
+    "tags": ["topic_community", "skill_gram_comparison"]
+  },
+  {
+    "q": "The people here are helpful and _______.",
+    "qVi": "Người dân ở đây hay giúp đỡ và _______.",
+    "key": ["helpful and"],
+    "opts": ["friendly", "polluted", "noisy", "expensive"],
+    "optsVi": ["thân thiện", "bị ô nhiễm", "ồn ào", "đắt đỏ"],
+    "correct": 0,
+    "exp": "Liên từ 'and' nối 2 tính từ có chung sắc thái nghĩa tích cực chỉ con người: helpful và <b>friendly</b> (thân thiện).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "There is too much _______ traffic in the city centre during rush hour.",
+    "qVi": "Có quá nhiều tình trạng giao thông _______ ở trung tâm thành phố trong giờ cao điểm.",
+    "key": ["traffic", "during rush hour"],
+    "opts": ["heavy", "light", "big", "small"],
+    "optsVi": ["kẹt xe / ùn tắc (heavy traffic)", "thưa thớt (light traffic)", "to lớn", "nhỏ bé"],
+    "correct": 0,
+    "exp": "Cụm danh từ chỉ tình trạng kẹt xe giờ cao điểm: <b>heavy traffic</b> (lượng giao thông dày đặc, ùn tắc).",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "I _______ my neighbourhood because it is too noisy and crowded.",
+    "qVi": "Tôi _______ khu phố của mình vì nó quá ồn ào và đông đúc.",
+    "key": ["because it is too noisy and crowded"],
+    "opts": ["dislike", "like", "love", "enjoy"],
+    "optsVi": ["không thích / ghét", "thích", "yêu", "tận hưởng"],
+    "correct": 0,
+    "exp": "Vế sau chỉ lý do tiêu cực (too noisy and crowded) nên động từ thể hiện cảm xúc phải là <b>dislike</b> (không thích).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "Let’s visit some _______ houses in the old town.",
+    "qVi": "Chúng ta hãy đi thăm một vài ngôi nhà _______ trong khu phố cổ.",
+    "key": ["houses in the old town"],
+    "opts": ["historic", "modern", "expensive", "noisy"],
+    "optsVi": ["thuộc về lịch sử / cổ kính", "hiện đại", "đắt đỏ", "ồn ào"],
+    "correct": 0,
+    "exp": "Trong khu phố cổ (old town), những ngôi nhà được bảo tồn thường mang tính chất <b>historic</b> (cổ kính, có giá trị lịch sử).",
+    "tags": ["topic_culture", "skill_vocab_core"]
+  },
+  {
+    "q": "It’s more _______ to go by taxi than by bus.",
+    "qVi": "Đi bằng taxi thì _______ hơn so với đi bằng xe buýt.",
+    "key": ["more", "to go by taxi than by bus"],
+    "opts": ["convenient", "difficult", "narrow", "terrible"],
+    "optsVi": ["tiện lợi / thoải mái", "khó khăn", "chật hẹp", "tồi tệ"],
+    "correct": 0,
+    "exp": "Taxi mang tính chủ động, đưa đón tận nơi nên được đánh giá là <b>convenient</b> (tiện lợi) hơn xe buýt.",
+    "tags": ["topic_travel", "skill_gram_comparison"]
+  },
+  {
+    "q": "Why is the road too _______ on weekends? - Because there are many shopping malls.",
+    "qVi": "Tại sao con đường lại quá _______ vào cuối tuần? - Bởi vì có nhiều trung tâm mua sắm.",
+    "key": ["road too", "on weekends", "many shopping malls"],
+    "opts": ["crowded", "peaceful", "quiet", "clean"],
+    "optsVi": ["đông đúc", "thanh bình", "yên tĩnh", "sạch sẽ"],
+    "correct": 0,
+    "exp": "Sự xuất hiện của nhiều trung tâm mua sắm vào cuối tuần sẽ thu hút nhiều người, làm cho đường phố trở nên <b>crowded</b> (đông đúc).",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "There is a _______ opposite the post office.",
+    "qVi": "Có một _______ đối diện với bưu điện.",
+    "key": ["opposite the post office"],
+    "opts": ["bank", "park", "gym", "cinema"],
+    "optsVi": ["ngân hàng", "công viên", "phòng thể hình", "rạp chiếu phim"],
+    "correct": 0,
+    "exp": "Trong các sơ đồ bản đồ điển hình của SGK tiếng Anh, bưu điện (post office) thường hay đặt vị trí gần/đối diện các cơ sở tiện ích công cộng như <b>bank</b> (ngân hàng) hoặc trạm dừng.",
+    "tags": ["topic_community", "skill_vocab_core"]
+  },
+  {
+    "q": "It’s just a fifteen-minute _______ to the supermarket.",
+    "qVi": "Chỉ mất 15 phút _______ bộ đến siêu thị.",
+    "key": ["fifteen-minute", "to the supermarket"],
+    "opts": ["walk", "go", "run", "turn"],
+    "optsVi": ["đi bộ", "đi", "chạy", "rẽ"],
+    "correct": 0,
+    "exp": "Cấu trúc danh từ ghép chỉ thời gian di chuyển đi bộ: <b>a fifteen-minute walk</b> (15 phút đi bộ). 'Walk' ở đây đóng vai trò là danh từ.",
+    "tags": ["topic_community", "skill_vocab_colloc"]
+  },
+  {
+    "q": "Go _______ on and turn left at the bookstore.",
+    "qVi": "Đi _______ và rẽ trái tại hiệu sách.",
+    "key": ["Go", "on and turn left"],
+    "opts": ["straight", "past", "along", "out"],
+    "optsVi": ["thẳng", "ngang qua", "dọc theo", "ra ngoài"],
+    "correct": 0,
+    "exp": "Cụm động từ chỉ đường phổ biến: <b>go straight on</b> (tiếp tục đi thẳng về phía trước).",
+    "tags": ["topic_travel", "skill_vocab_colloc"]
+  }
+]         
+          ;
+
+        // Cấu hình bài thi
+        const QUIZ_PASSWORD = "6004";
+        const LESSON_NAME = "Unit 4";
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyOqwwh5ZEWXAyapckL0ZeGuf-mZDjudlUNsaFmoTCc2RTfGQ5fi-OtHKQlllVe8iAYyQ/exec';
+
+        let currentUser = "";
+        let currentClass = "";
+
+        let answeredSet = new Set();
+        let correctCount = 0;
+        const totalCount = quizData.length;
+
+        function checkLogin() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const classInput = document.getElementById('student-class').value.trim();
+            const passInput = document.getElementById('student-pass').value;
+            const errorMsg = document.getElementById('login-error');
+
+            if (nameInput === "" || classInput === "" || passInput !== QUIZ_PASSWORD) {
+                errorMsg.style.display = "block";
+            } else {
+                currentUser = nameInput;
+                currentClass = classInput;
+                document.getElementById('login-overlay').style.display = "none";
+                document.querySelector('.header-title').innerText = `${LESSON_NAME} - ${currentUser} (${currentClass})`;
+            }
+        }
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            const nav = document.getElementById('q-nav');
+            document.getElementById('stat-total').innerText = totalCount;
+            document.getElementById('final-total').innerText = totalCount;
+
+            quizData.forEach((item, index) => {
+                const displayIndex = index + 1; 
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${index}`;
+                
+                card.innerHTML = `
+                    <div class="question-text">
+                        Question ${displayIndex}. ${item.q}
+                        <div class="trans-text" id="trans-q-${index}">${item.qVi}</div>
+                    </div>
+
+                    <button class="btn-hint-toggle" onclick="toggleHint(${index})">
+                        💡 Gợi ý (Keywords)
+                    </button>
+                    <div class="hint-content" id="hint-box-${index}">
+                        <strong>Keywords:</strong> ${item.key ? item.key.join('; ') : 'Không có gợi ý đặc biệt'}
+                    </div>
+
+                    <div class="options-list">
+                        ${item.opts.map((opt, i) => `
+                            <button class="option-btn" onclick="checkAnswer(this, ${index}, ${i})">
+                                <span><b>${String.fromCharCode(65 + i)}.</b> ${opt}</span>
+                                <span class="trans-text" id="trans-opt-${index}-${i}">(${item.optsVi[i]})</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="explanation-box" id="exp-${index}"></div>
+
+                    <button class="btn-trans-toggle" id="btn-trans-${index}" onclick="toggleTrans(${index})" disabled title="Hãy chọn đáp án trước để xem dịch nghĩa">
+                        🔒 Dịch nghĩa
+                    </button>
+                `;
+                container.appendChild(card);
+
+                const qNum = document.createElement('div');
+                qNum.className = 'q-num';
+                qNum.id = `nav-${index}`;
+                qNum.innerText = displayIndex;
+                qNum.onclick = () => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if(window.innerWidth <= 768) toggleSidebar();
+                };
+                nav.appendChild(qNum);
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function toggleHint(index) {
+            document.getElementById(`hint-box-${index}`).classList.toggle('show');
+        }
+
+        function toggleTrans(index) {
+            const qTrans = document.getElementById(`trans-q-${index}`);
+            const btn = document.getElementById(`btn-trans-${index}`);
+            
+            qTrans.classList.toggle('show');
+            for (let i = 0; i < 4; i++) {
+                const optTrans = document.getElementById(`trans-opt-${index}-${i}`);
+                if(optTrans) optTrans.classList.toggle('show');
+            }
+            
+            if (qTrans.classList.contains('show')) {
+                btn.innerHTML = '🌐 Ẩn dịch nghĩa';
+                btn.style.backgroundColor = '#e8f0fe';
+                btn.style.color = '#1a73e8';
+            } else {
+                btn.innerHTML = '🌐 Dịch nghĩa';
+                btn.style.backgroundColor = '#f1f3f4';
+                btn.style.color = '#555';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('stat-correct').innerText = correctCount;
+            const score = (correctCount / totalCount * 10).toFixed(1);
+            document.getElementById('stat-score').innerText = score;
+        }
+
+        function checkAnswer(btn, qIndex, optIndex) {
+            if (answeredSet.has(qIndex)) return;
+            answeredSet.add(qIndex);
+
+            const buttons = btn.parentElement.querySelectorAll('.option-btn');
+            const correctIndex = quizData[qIndex].correct;
+            const expBox = document.getElementById(`exp-${qIndex}`);
+            const transBtn = document.getElementById(`btn-trans-${qIndex}`);
+            const navNum = document.getElementById(`nav-${qIndex}`);
+
+            if (transBtn.hasAttribute('disabled')) {
+                transBtn.removeAttribute('disabled');
+                transBtn.innerHTML = '🌐 Dịch nghĩa';
+            }
+
+            if (optIndex === correctIndex) {
+                btn.classList.add('correct');
+                navNum.classList.add('done-correct');
+                correctCount++;
+            } else {
+                btn.classList.add('wrong');
+                navNum.classList.add('done-wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            updateStats();
+            buttons.forEach(b => b.classList.add('disabled'));
+            const percent = (answeredSet.size / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+
+            expBox.innerHTML = `<strong>Giải thích chi tiết:</strong><br>${quizData[qIndex].exp}`;
+            expBox.style.display = 'block';
+        }
+
+        // === THUẬT TOÁN ĐÁNH GIÁ SƯ PHẠM TỰ ĐỘNG (3A LOGIC) ===
+        function generateFeedbackReport(scoresObj) {
+            let totalPercentage = (correctCount / totalCount) * 100;
+            let report = { level: "", strengths: [], weaknesses: [], actionPlan: [] };
+
+            // 1. Phân loại Mức độ nhận thức tổng quát
+            if (totalPercentage >= 85) {
+                report.level = "Xuất sắc (Nắm rất vững kiến thức nền tảng và am hiểu chuyên sâu các chủ đề).";
+            } else if (totalPercentage >= 65) {
+                report.level = "Khá / Giỏi (Tư duy ngôn ngữ tốt, tuy nhiên cần khắc phục một số lỗi ở trọng tâm bị hổng).";
+            } else if (totalPercentage >= 50) {
+                report.level = "Trung bình (Nhận diện được cơ bản dạng bài nhưng còn thiếu chính xác ở cấu trúc khó).";
+            } else {
+                report.level = "Cần cố gắng (Chưa vững kiến thức nền tảng; cần ôn tập lại theo định hướng bên dưới).";
+            }
+
+            // 2. Chẩn đoán tự động ánh xạ từ Từ điển feedbackConfig
+            for (let tag in scoresObj) {
+                let score = scoresObj[tag];
+                let config = feedbackConfig[tag];
+                
+                if (config) {
+                    if (score < 60) { // Điểm yếu (<60%)
+                        report.weaknesses.push(`<b>[${config.title}]</b>: ${config.weak}`);
+                        report.actionPlan.push(`👉 <b>Khắc phục ${config.title}</b>: ${config.action}`);
+                    } else if (score >= 80) { // Điểm mạnh (>=80%)
+                        report.strengths.push(`<b>[${config.title}]</b>: ${config.strength}`);
+                    }
+                }
+            }
+
+            // 3. Xử lý trường hợp dự phòng (Fallback)
+            if (report.weaknesses.length === 0) {
+                report.weaknesses.push("Không phát hiện lỗ hổng kiến thức nghiêm trọng trong bài làm này.");
+                report.actionPlan.push("🎯 <b>Mục tiêu tiếp theo</b>: Tiếp tục duy trì phong độ và thử thách với các đề nâng cao (Advance level).");
+            }
+            if (report.strengths.length === 0) {
+                report.strengths.push("Đã có tinh thần cố gắng hoàn thành bài thi.");
+            }
+
+            return report;
+        }
+
+        function submitQuiz() {
+            if (window.innerWidth <= 768) toggleSidebar();
+            if (answeredSet.size < totalCount) {
+                if (!confirm(`Bạn mới làm ${answeredSet.size}/${totalCount} câu. Bạn có chắc muốn nộp bài không?`)) return;
+            }
+
+            const submitBtn = document.querySelector('.sidebar .btn-submit');
+            submitBtn.innerText = "Đang gửi...";
+            submitBtn.disabled = true;
+
+            // Tính toán thống kê động theo hệ thống Dual-Tags
+            let stats = {};
+            let correctList = [];
+            let wrongList = [];
+
+            for (let i = 0; i < totalCount; i++) {
+                // Lấy mảng tags, hỗ trợ fallback nếu câu hỏi cũ chỉ dùng 1 chuỗi tag
+                let tagsList = quizData[i].tags || (quizData[i].tag ? [quizData[i].tag] : ['skill_vocab_core']);
+                
+                const navNum = document.getElementById(`nav-${i}`);
+                let isCorrect = navNum.classList.contains('done-correct');
+
+                if (isCorrect) {
+                    correctList.push(i + 1);
+                } else {
+                    wrongList.push(i + 1);
+                }
+
+                // Cộng dồn số liệu cho từng tag trong câu hỏi
+                tagsList.forEach(tag => {
+                    if (!stats[tag]) stats[tag] = { total: 0, correct: 0 };
+                    stats[tag].total++;
+                    if (isCorrect) {
+                        stats[tag].correct++;
+                    }
+                });
+            }
+
+            // Quy đổi sang tỉ lệ phần trăm cho từng tag
+            let scoresObj = {};
+            for (let tag in stats) {
+                scoresObj[tag] = stats[tag].total > 0 ? (stats[tag].correct / stats[tag].total) * 100 : 100;
+            }
+
+            let report = generateFeedbackReport(scoresObj);
+            const finalScore = (correctCount / totalCount * 10).toFixed(1);
+
+            // Chuẩn bị dữ liệu gửi đi (URLSearchParams đảm bảo không bị chặn bởi CORS)
+            let formData = new URLSearchParams();
+            formData.append('studentName', currentUser);
+            formData.append('className', currentClass);
+            formData.append('quizName', LESSON_NAME);
+            formData.append('score', `${finalScore} (${correctCount}/${totalCount})`);
+            formData.append('correctAnswers', correctList.join(', '));
+            formData.append('wrongAnswers', wrongList.join(', '));
+            formData.append('level', report.level);
+            // Gỡ bỏ thẻ HTML <b> khi gửi vào Google Sheets để báo cáo dạng text sạch
+            formData.append('strengths', report.strengths.map(s => s.replace(/<[^>]*>?/gm, '')).join('\n'));
+            formData.append('weaknesses', report.weaknesses.map(w => w.replace(/<[^>]*>?/gm, '')).join('\n'));
+            formData.append('actionPlan', report.actionPlan.map(a => a.replace(/<[^>]*>?/gm, '')).join('\n'));
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: formData
+            }).then(() => {
+                showResultModal(finalScore, report);
+                submitBtn.innerText = "Nộp bài";
+                submitBtn.disabled = false;
+            }).catch(() => {
+                alert("Đã ghi nhận bài làm nhưng máy chủ phản hồi chậm. Hệ thống sẽ tiếp tục hiển thị bảng đánh giá!");
+                showResultModal(finalScore, report);
+                submitBtn.innerText = "Nộp bài";
+                submitBtn.disabled = false;
+            });
+        }
+
+        function showResultModal(score, report) {
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-correct').innerText = correctCount;
+            
+            // Hiển thị nội dung sư phạm lên Modal
+            document.getElementById('eval-level').innerText = report.level;
+            
+            const ulStrengths = document.getElementById('eval-strengths');
+            ulStrengths.innerHTML = "";
+            report.strengths.forEach(s => ulStrengths.innerHTML += `<li>${s}</li>`);
+            
+            const ulWeaknesses = document.getElementById('eval-weaknesses');
+            ulWeaknesses.innerHTML = "";
+            report.weaknesses.forEach(w => ulWeaknesses.innerHTML += `<li>${w}</li>`);
+            
+            const ulAction = document.getElementById('eval-action');
+            ulAction.innerHTML = "";
+            report.actionPlan.forEach(a => ulAction.innerHTML += `<li>${a}</li>`);
+
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
