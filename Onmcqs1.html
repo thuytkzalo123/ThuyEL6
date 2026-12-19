@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bài tập Tiếng Anh: Tổng hợp (71 Câu)</title>
+    <style>
+        :root {
+            --primary-blue: #e8f0fe;
+            --dark-blue: #1a73e8;
+            --border-color: #dadce0;
+            --correct-green: #1e8e3e;
+            --wrong-red: #d93025;
+            --trans-color: #5f6368;
+            --hint-bg: #fff8e1;
+            --hint-text: #f57f17;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* === HEADER === */
+        .header {
+            background: white;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 101;
+            flex-shrink: 0;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #5f6368;
+            padding: 5px;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 1.2em;
+            color: #202124;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--dark-blue);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        /* === MAIN LAYOUT === */
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: 280px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        .stats-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            color: #333;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+
+        .nav-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .q-num {
+            aspect-ratio: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9em;
+            background: #fff;
+        }
+
+        .q-num.done-correct { background-color: #e6f4ea; border-color: var(--correct-green); color: var(--correct-green); font-weight: bold; }
+        .q-num.done-wrong { background-color: #fce8e6; border-color: var(--wrong-red); color: var(--wrong-red); font-weight: bold; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--dark-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* === QUIZ AREA === */
+        .quiz-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            padding-bottom: 20px;
+        }
+
+        .question-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            color: #202124;
+        }
+
+        .btn-hint-toggle {
+            align-self: flex-start;
+            background-color: white;
+            border: 1px solid #ffb74d;
+            color: #f57f17;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .hint-content {
+            display: none;
+            background-color: #fff3e0;
+            border-left: 4px solid #ffb74d;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 0.95em;
+            color: #e65100;
+        }
+        .hint-content.show { display: block; animation: fadeIn 0.3s; }
+
+        .options-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1em;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.4;
+            transition: background-color 0.2s;
+        }
+
+        .option-btn:active { background-color: #f1f3f4; }
+        .option-btn.disabled { cursor: default; opacity: 0.9; }
+        .option-btn.correct { background-color: #e6f4ea; border-color: var(--correct-green); color: var(--correct-green); }
+        .option-btn.wrong { background-color: #fce8e6; border-color: var(--wrong-red); color: var(--wrong-red); }
+
+        .btn-trans-toggle {
+            margin-top: 20px;
+            align-self: flex-start;
+            background: #f1f3f4;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+        .btn-trans-toggle:disabled { opacity: 0.5; background-color: #eee; }
+
+        .trans-text {
+            display: none;
+            color: var(--trans-color);
+            font-style: italic;
+            font-size: 0.95em;
+            margin-top: 5px;
+            font-weight: normal;
+            border-top: 1px dashed #eee;
+            padding-top: 4px;
+        }
+        .trans-text.show { display: block; animation: fadeIn 0.3s; }
+
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #fffde7;
+            border-left: 4px solid #fbc02d;
+            display: none;
+            font-size: 0.95em;
+        }
+
+        /* === MODAL === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: zoomIn 0.3s;
+        }
+        .modal-score { font-size: 3.5em; font-weight: bold; color: var(--dark-blue); margin: 10px 0; }
+        .modal-details { margin: 20px 0; background: #f8f9fa; padding: 15px; border-radius: 8px; }
+        .modal-btn { padding: 12px 30px; background: var(--dark-blue); color: white; border: none; border-radius: 8px; font-size: 1.1em; cursor: pointer; width: 100%; }
+
+        /* === RESPONSIVE FIXES === */
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            body { height: auto; overflow: auto; }
+            .main-container { padding: 10px; display: block; height: auto; overflow: visible; }
+            .sidebar { position: fixed; top: 0; left: 0; width: 80%; max-width: 300px; height: 100%; margin: 0; border-radius: 0; border: none; transform: translateX(-100%); box-shadow: 2px 0 10px rgba(0,0,0,0.2); }
+            .sidebar.active { transform: translateX(0); }
+            .sidebar-overlay.active { display: block; }
+            .quiz-area { padding: 0; height: auto; overflow: visible; margin-bottom: 50px; }
+            .question-card { padding: 15px; margin-bottom: 15px; }
+            .options-list { grid-template-columns: 1fr; }
+            .header-title { font-size: 1em; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-top">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <h2 class="header-title">Bài tập Tiếng Anh: Tổng hợp (71 Câu)</h2>
+        </div>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="sidebar" id="sidebar">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0 0 10px 0; color:#444">Thống kê</h3>
+                <span onclick="toggleSidebar()" style="cursor:pointer; font-size:1.5em; color:#888; padding: 5px;" class="mobile-only">✕</span>
+            </div>
+            
+            <div class="stats-box">
+                <div class="stat-item">
+                    <span>Số câu đúng:</span>
+                    <span class="stat-value"><span id="stat-correct">0</span>/<span id="stat-total">71</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>Điểm số:</span>
+                    <span class="stat-value"><span id="stat-score">0.0</span>/10</span>
+                </div>
+            </div>
+
+            <div class="nav-container">
+                <h4 style="margin:0 0 10px 0;">Danh sách câu hỏi</h4>
+                <div class="question-grid" id="q-nav"></div>
+            </div>
+
+            <button class="btn-submit" onclick="submitQuiz()">Nộp bài</button>
+        </div>
+
+        <div class="quiz-area" id="quiz-container"></div>
+    </div>
+
+    <div class="modal-overlay" id="result-modal">
+        <div class="modal-content">
+            <h2 style="color: #444; margin-top:0">Kết Quả</h2>
+            <div>Điểm số của bạn</div>
+            <div class="modal-score" id="final-score">0.0</div>
+            
+            <div class="modal-details">
+                <p>Số câu đúng: <b id="final-correct">0</b> / <span id="final-total">71</span></p>
+                <p>Xếp loại: <b id="final-rank" style="color: #e65100">---</b></p>
+            </div>
+            
+            <button class="modal-btn" onclick="closeModal()">Xem lại bài</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+  {
+    "q": "My favourite subject is ________. I like drawing and painting.",
+    "qVi": "Môn học yêu thích của tôi là ________. Tôi thích vẽ và tô màu.",
+    "key": [
+      "subject",
+      "drawing and painting"
+    ],
+    "opts": [
+      "Maths",
+      "Music",
+      "Science",
+      "Art"
+    ],
+    "optsVi": [
+      "Toán học",
+      "Âm nhạc",
+      "Khoa học",
+      "Mỹ thuật"
+    ],
+    "correct": 3,
+    "exp": "Môn học liên quan đến vẽ (drawing) và tô màu (painting) là **Art** (Mỹ thuật)."
+  },
+  {
+    "q": "My sister ________ her homework after dinner every day.",
+    "qVi": "Chị gái tôi ________ bài tập về nhà sau bữa tối mỗi ngày.",
+    "key": [
+      "My sister",
+      "every day"
+    ],
+    "opts": [
+      "does",
+      "do",
+      "doing",
+      "is doing"
+    ],
+    "optsVi": [
+      "làm (ngôi thứ 3 số ít)",
+      "làm (nguyên thể/số nhiều)",
+      "đang làm (V-ing)",
+      "đang làm (HTTD)"
+    ],
+    "correct": 0,
+    "exp": "Dấu hiệu **every day** chỉ thói quen ở thì Hiện tại đơn. Chủ ngữ 'My sister' là ngôi thứ 3 số ít nên động từ chia là **does**."
+  },
+  {
+    "q": "The ________ room is next to the kitchen.",
+    "qVi": "Phòng của ________ nằm cạnh nhà bếp.",
+    "key": [
+      "room",
+      "possessive case"
+    ],
+    "opts": [
+      "childrens'",
+      "children's",
+      "childrens",
+      "children"
+    ],
+    "optsVi": [
+      "sai chính tả",
+      "của bọn trẻ",
+      "sai chính tả",
+      "bọn trẻ"
+    ],
+    "correct": 1,
+    "exp": "Sở hữu cách với danh từ số nhiều bất quy tắc (không tận cùng bằng 's') ta thêm **'s** -> **children's** room (phòng của bọn trẻ)."
+  },
+  {
+    "q": "The cat is sleeping ________ the sofa and the table.",
+    "qVi": "Con mèo đang ngủ ________ ghế sofa và cái bàn.",
+    "key": [
+      "the sofa and the table"
+    ],
+    "opts": [
+      "of",
+      "at",
+      "to",
+      "between"
+    ],
+    "optsVi": [
+      "của",
+      "tại",
+      "tới",
+      "ở giữa"
+    ],
+    "correct": 3,
+    "exp": "Cấu trúc chỉ vị trí ở giữa hai vật: **between** A and B."
+  },
+  {
+    "q": "Look! The children ________ football in the yard.",
+    "qVi": "Nhìn kìa! Bọn trẻ ________ bóng đá ở ngoài sân.",
+    "key": [
+      "Look!",
+      "The children"
+    ],
+    "opts": [
+      "play",
+      "plays",
+      "are playing",
+      "is playing"
+    ],
+    "optsVi": [
+      "chơi (HTĐ)",
+      "chơi (số ít)",
+      "đang chơi (HTTD số nhiều)",
+      "đang chơi (HTTD số ít)"
+    ],
+    "correct": 2,
+    "exp": "Dấu hiệu **Look!** diễn tả hành động đang xảy ra ngay lúc nói -> dùng thì Hiện tại tiếp diễn. Chủ ngữ 'The children' là số nhiều nên dùng **are playing**."
+  },
+  {
+    "q": "My best friend is very ________. She always makes us laugh with her jokes.",
+    "qVi": "Bạn thân của tôi rất ________. Cô ấy luôn làm chúng tôi cười với những câu chuyện đùa của mình.",
+    "key": [
+      "makes us laugh",
+      "jokes"
+    ],
+    "opts": [
+      "funny",
+      "shy",
+      "tall",
+      "quiet"
+    ],
+    "optsVi": [
+      "hài hước/vui tính",
+      "nhút nhát",
+      "cao",
+      "ít nói/trầm tính"
+    ],
+    "correct": 0,
+    "exp": "Người hay kể chuyện cười (jokes) và làm người khác vui vẻ là người **funny** (hài hước)."
+  },
+  {
+    "q": "Our new school is ________ than the old one.",
+    "qVi": "Ngôi trường mới của chúng tôi thì ________ ngôi trường cũ.",
+    "key": [
+      "than"
+    ],
+    "opts": [
+      "big",
+      "biger",
+      "bigger",
+      "more big"
+    ],
+    "optsVi": [
+      "to/lớn",
+      "sai chính tả",
+      "to/lớn hơn",
+      "sai ngữ pháp"
+    ],
+    "correct": 2,
+    "exp": "So sánh hơn với tính từ ngắn (big): gấp đôi phụ âm cuối trước khi thêm '-er' -> **bigger** than."
+  },
+  {
+    "q": "We can borrow books from the ________ near my house.",
+    "qVi": "Chúng ta có thể mượn sách từ ________ gần nhà tôi.",
+    "key": [
+      "borrow books"
+    ],
+    "opts": [
+      "cinema",
+      "library",
+      "market",
+      "chemist's"
+    ],
+    "optsVi": [
+      "rạp chiếu phim",
+      "thư viện",
+      "chợ",
+      "hiệu thuốc"
+    ],
+    "correct": 1,
+    "exp": "Nơi cho mượn sách (borrow books) là **library** (thư viện)."
+  },
+  {
+    "q": "There isn't ________ water in the bottle. Let's buy some.",
+    "qVi": "Không có ________ nước trong chai. Chúng ta hãy đi mua một ít nhé.",
+    "key": [
+      "isn't",
+      "water (uncountable)"
+    ],
+    "opts": [
+      "much",
+      "many",
+      "a few",
+      "an"
+    ],
+    "optsVi": [
+      "nhiều (không đếm được)",
+      "nhiều (đếm được)",
+      "một vài (đếm được)",
+      "một"
+    ],
+    "correct": 0,
+    "exp": "'water' là danh từ không đếm được và câu ở dạng phủ định (isn't) nên dùng **much**."
+  },
+  {
+    "q": "You ________ litter in the national park. It is against the rules.",
+    "qVi": "Bạn ________ xả rác trong vườn quốc gia. Điều đó là trái với quy định.",
+    "key": [
+      "litter",
+      "against the rules"
+    ],
+    "opts": [
+      "must",
+      "should",
+      "may",
+      "mustn't"
+    ],
+    "optsVi": [
+      "phải",
+      "nên",
+      "có thể",
+      "không được phép"
+    ],
+    "correct": 3,
+    "exp": "Diễn tả sự cấm đoán (trái với nội quy - against the rules) -> dùng **mustn't** (không được phép)."
+  },
+  {
+    "q": "Mai and Nam are talking at school.\n- Mai: \"What's your favourite subject?\"\n- Nam: \"________\"",
+    "qVi": "Mai và Nam đang nói chuyện ở trường.\n- Mai: \"Môn học yêu thích của bạn là gì?\"\n- Nam: \"________\"",
+    "key": [
+      "What's your favourite subject?"
+    ],
+    "opts": [
+      "I have English on Monday.",
+      "Yes, I do.",
+      "I like English best.",
+      "It's on the table."
+    ],
+    "optsVi": [
+      "Tôi có tiết tiếng Anh vào thứ Hai.",
+      "Vâng, tôi có.",
+      "Tôi thích tiếng Anh nhất.",
+      "Nó ở trên bàn."
+    ],
+    "correct": 2,
+    "exp": "Câu hỏi về môn học yêu thích nhất -> trả lời trực tiếp tên môn học: **I like English best.** (Tớ thích tiếng Anh nhất)."
+  },
+  {
+    "q": "Tom usually ________ to school by bike, but today he ________ to school by bus.",
+    "qVi": "Tom thường ________ đến trường bằng xe đạp, nhưng hôm nay cậu ấy ________ đến trường bằng xe buýt.",
+    "key": [
+      "usually",
+      "but today"
+    ],
+    "opts": [
+      "is going - goes",
+      "goes - is going",
+      "go - is going",
+      "goes - goes"
+    ],
+    "optsVi": [
+      "đang đi - đi",
+      "đi - đang đi",
+      "đi (số nhiều) - đang đi",
+      "đi - đi"
+    ],
+    "correct": 1,
+    "exp": "Vế 1 có **usually** (thói quen) -> dùng Hiện tại đơn (**goes**). Vế 2 có **but today** (sự thay đổi tạm thời ở hiện tại) -> dùng Hiện tại tiếp diễn (**is going**)."
+  },
+  {
+    "q": "Lan and Mai are planning their summer holiday.\n- Lan: \"Let's go to Ha Long Bay this summer.\"\n- Mai: \"________\"",
+    "qVi": "Lan và Mai đang lên kế hoạch cho kỳ nghỉ hè.\n- Lan: \"Hè này chúng ta hãy đi Vịnh Hạ Long nhé.\"\n- Mai: \"________\"",
+    "key": [
+      "Let's go"
+    ],
+    "opts": [
+      "That's a great idea!",
+      "I'm fine, thanks.",
+      "Yes, I am.",
+      "Never mind."
+    ],
+    "optsVi": [
+      "Đó là một ý kiến tuyệt vời!",
+      "Tôi khỏe, cảm ơn.",
+      "Vâng, đúng vậy.",
+      "Đừng bận tâm."
+    ],
+    "correct": 0,
+    "exp": "Đáp lại lời đề nghị/rủ rê bắt đầu bằng **Let's + V** -> dùng **That's a great idea!** (Ý kiến hay đấy!)."
+  },
+  {
+    "q": "In ________ lessons, we learn about countries, mountains and rivers.",
+    "qVi": "Trong các tiết học ________, chúng ta tìm hiểu về các quốc gia, núi non và sông ngòi.",
+    "key": [
+      "countries, mountains and rivers"
+    ],
+    "opts": [
+      "Geography",
+      "Music",
+      "Maths",
+      "Art"
+    ],
+    "optsVi": [
+      "Địa lý",
+      "Âm nhạc",
+      "Toán học",
+      "Mỹ thuật"
+    ],
+    "correct": 0,
+    "exp": "Môn học nghiên cứu về các quốc gia, địa hình núi sông là **Geography** (Địa lý)."
+  },
+  {
+    "q": "Tom and Jack ________ judo at the sports club on Sundays.",
+    "qVi": "Tom và Jack ________ võ judo tại câu lạc bộ thể thao vào các ngày Chủ nhật.",
+    "key": [
+      "Tom and Jack",
+      "judo"
+    ],
+    "opts": [
+      "do",
+      "does",
+      "play",
+      "doing"
+    ],
+    "optsVi": [
+      "tập (số nhiều)",
+      "tập (số ít)",
+      "chơi (thể thao có bóng/đối kháng)",
+      "đang tập"
+    ],
+    "correct": 0,
+    "exp": "Cụm từ cố định: **do judo** (tập võ judo). Chủ ngữ 'Tom and Jack' là số nhiều nên dùng **do**."
+  },
+  {
+    "q": "My ________ new house is in the countryside.",
+    "qVi": "Ngôi nhà mới của ________ tôi ở vùng nông thôn.",
+    "key": [
+      "new house",
+      "plural possessive"
+    ],
+    "opts": [
+      "grandparents",
+      "grandparent",
+      "grandparents's",
+      "grandparents'"
+    ],
+    "optsVi": [
+      "ông bà",
+      "ông hoặc bà",
+      "sai quy tắc sở hữu cách",
+      "của ông bà"
+    ],
+    "correct": 3,
+    "exp": "Sở hữu cách với danh từ số nhiều tận cùng bằng 's' (grandparents) ta chỉ cần thêm dấu nháy đơn **'** ở cuối -> **grandparents'**."
+  },
+  {
+    "q": "My desk is ________ the window, so I can see the garden.",
+    "qVi": "Bàn học của tôi ở ________ cửa sổ, vì vậy tôi có thể nhìn thấy khu vườn.",
+    "key": [
+      "the window",
+      "see the garden"
+    ],
+    "opts": [
+      "next to",
+      "between",
+      "at",
+      "of"
+    ],
+    "optsVi": [
+      "bên cạnh",
+      "ở giữa",
+      "tại",
+      "của"
+    ],
+    "correct": 0,
+    "exp": "Chỉ vị trí ở kế bên một vật -> **next to** (bên cạnh)."
+  },
+  {
+    "q": "Listen! Our teacher ________ an English song.",
+    "qVi": "Nghe kìa! Giáo viên của chúng ta ________ một bài hát tiếng Anh.",
+    "key": [
+      "Listen!",
+      "Our teacher"
+    ],
+    "opts": [
+      "sings",
+      "sing",
+      "is singing",
+      "are singing"
+    ],
+    "optsVi": [
+      "hát (số ít)",
+      "hát (số nhiều)",
+      "đang hát (HTTD số ít)",
+      "đang hát (HTTD số nhiều)"
+    ],
+    "correct": 2,
+    "exp": "Dấu hiệu **Listen!** diễn tả hành động đang diễn ra -> dùng thì Hiện tại tiếp diễn. Chủ ngữ 'Our teacher' là số ít nên dùng **is singing**."
+  },
+  {
+    "q": "My brother is very ________. He always helps his friends.",
+    "qVi": "Anh trai tôi rất ________. Anh ấy luôn giúp đỡ bạn bè của mình.",
+    "key": [
+      "always helps his friends"
+    ],
+    "opts": [
+      "rude",
+      "kind",
+      "lazy",
+      "tall"
+    ],
+    "optsVi": [
+      "thô lỗ",
+      "tốt bụng",
+      "lười biếng",
+      "cao"
+    ],
+    "correct": 1,
+    "exp": "Người luôn sẵn lòng giúp đỡ người khác (helps his friends) là người **kind** (tốt bụng)."
+  },
+  {
+    "q": "A bike is ________ than a motorbike.",
+    "qVi": "Một chiếc xe đạp thì ________ một chiếc xe máy.",
+    "key": [
+      "than"
+    ],
+    "opts": [
+      "cheaper",
+      "cheap",
+      "more cheap",
+      "cheapper"
+    ],
+    "optsVi": [
+      "rẻ hơn",
+      "rẻ",
+      "sai ngữ pháp",
+      "sai chính tả"
+    ],
+    "correct": 0,
+    "exp": "So sánh hơn với tính từ ngắn (cheap): thêm đuôi '-er' -> **cheaper** than."
+  },
+  {
+    "q": "I need some stamps. Is there a ________ near here?",
+    "qVi": "Tôi cần một ít tem thư. Có ________ nào gần đây không?",
+    "key": [
+      "stamps"
+    ],
+    "opts": [
+      "cinema",
+      "swimming pool",
+      "post office",
+      "stadium"
+    ],
+    "optsVi": [
+      "rạp chiếu phim",
+      "bể bơi",
+      "bưu điện",
+      "sân vận động"
+    ],
+    "correct": 2,
+    "exp": "Nơi bán tem thư (stamps) và gửi thư là **post office** (bưu điện)."
+  },
+  {
+    "q": "I have ________ money, so I can't buy this bike.",
+    "qVi": "Tôi có ________ tiền, vì vậy tôi không thể mua chiếc xe đạp này.",
+    "key": [
+      "money (uncountable)",
+      "can't buy"
+    ],
+    "opts": [
+      "few",
+      "little",
+      "many",
+      "a few"
+    ],
+    "optsVi": [
+      "rất ít (đếm được)",
+      "rất ít/không đủ (không đếm được)",
+      "nhiều (đếm được)",
+      "một vài (đếm được)"
+    ],
+    "correct": 1,
+    "exp": "'money' là danh từ không đếm được. Mang nghĩa tiêu cực 'rất ít, không đủ để mua' -> dùng **little**."
+  },
+  {
+    "q": "Students ________ be quiet in the library.",
+    "qVi": "Học sinh ________ giữ trật tự trong thư viện.",
+    "key": [
+      "be quiet in the library"
+    ],
+    "opts": [
+      "mustn't",
+      "must",
+      "don't",
+      "doesn't"
+    ],
+    "optsVi": [
+      "không được phép",
+      "phải",
+      "không",
+      "không"
+    ],
+    "correct": 1,
+    "exp": "Diễn tả nội quy bắt buộc phải tuân theo ở thư viện -> dùng **must** (phải)."
+  },
+  {
+    "q": "Mr Hung is meeting his new class.\n- Mr Hung: \"Good morning. I'm your new teacher.\"\n- Lan: \"________\"",
+    "qVi": "Thầy Hùng đang gặp lớp mới của mình.\n- Thầy Hùng: \"Chào buổi sáng. Thầy là giáo viên mới của các em.\"\n- Lan: \"________\"",
+    "key": [
+      "Good morning",
+      "new teacher"
+    ],
+    "opts": [
+      "Goodbye, Mr Hung.",
+      "I'm not fine.",
+      "Good morning, Mr Hung. Nice to meet you.",
+      "Thanks for your help."
+    ],
+    "optsVi": [
+      "Tạm biệt thầy Hùng.",
+      "Em không khỏe.",
+      "Chào buổi sáng thầy Hùng. Rất vui được gặp thầy ạ.",
+      "Cảm ơn sự giúp đỡ của thầy."
+    ],
+    "correct": 2,
+    "exp": "Lời chào đáp lại lịch sự khi lần đầu gặp giáo viên mới: **Good morning, Mr Hung. Nice to meet you.**"
+  },
+  {
+    "q": "My father ________ the news at seven every evening, but tonight he ________ a film.",
+    "qVi": "Bố tôi ________ tin tức lúc 7 giờ mỗi tối, nhưng tối nay ông ấy ________ một bộ phim.",
+    "key": [
+      "every evening",
+      "but tonight"
+    ],
+    "opts": [
+      "is watching - watches",
+      "watches - watches",
+      "watch - is watching",
+      "watches - is watching"
+    ],
+    "optsVi": [
+      "đang xem - xem",
+      "xem - xem",
+      "xem (số nhiều) - đang xem",
+      "xem - đang xem"
+    ],
+    "correct": 3,
+    "exp": "Vế 1 có **every evening** (thói quen) -> dùng Hiện tại đơn với chủ ngữ số ít (**watches**). Vế 2 có **but tonight** (hành động khác thường đang diễn ra tối nay) -> dùng Hiện tại tiếp diễn (**is watching**)."
+  },
+  {
+    "q": "Mai and Tan are making a plan.\n- Mai: \"Shall we have a picnic at Nui Chua National Park?\"\n- Tan: \"________\"",
+    "qVi": "Mai và Tân đang lên kế hoạch.\n- Mai: \"Chúng ta đi dã ngoại ở Vườn quốc gia Núi Chúa nhé?\"\n- Tân: \"________\"",
+    "key": [
+      "Shall we"
+    ],
+    "opts": [
+      "I'm sorry I'm late.",
+      "It's by bus.",
+      "Yes, it's beautiful.",
+      "Good idea! Let's go."
+    ],
+    "optsVi": [
+      "Xin lỗi tôi đến muộn.",
+      "Nó đi bằng xe buýt.",
+      "Vâng, nó rất đẹp.",
+      "Ý kiến hay đấy! Chúng ta đi thôi."
+    ],
+    "correct": 3,
+    "exp": "Đồng ý với lời đề nghị **Shall we + V?** -> dùng **Good idea! Let's go.**"
+  },
+  {
+    "q": "I use a ________ to measure a line in Maths.",
+    "qVi": "Tôi sử dụng một cái ________ để đo một đường thẳng trong môn Toán.",
+    "key": [
+      "measure a line"
+    ],
+    "opts": [
+      "rubber",
+      "notebook",
+      "globe",
+      "ruler"
+    ],
+    "optsVi": [
+      "cục tẩy",
+      "quyển vở",
+      "quả địa cầu",
+      "cái thước kẻ"
+    ],
+    "correct": 3,
+    "exp": "Dụng cụ học tập dùng để đo độ dài đường thẳng (measure a line) là **ruler** (cái thước kẻ)."
+  },
+  {
+    "q": "Our school ________ at seven a.m. and finishes at eleven a.m.",
+    "qVi": "Trường của chúng tôi ________ lúc 7 giờ sáng và kết thúc lúc 11 giờ sáng.",
+    "key": [
+      "Our school",
+      "finishes"
+    ],
+    "opts": [
+      "starts",
+      "start",
+      "starting",
+      "is start"
+    ],
+    "optsVi": [
+      "bắt đầu (số ít)",
+      "bắt đầu (nguyên thể)",
+      "đang bắt đầu",
+      "sai ngữ pháp"
+    ],
+    "correct": 0,
+    "exp": "Diễn tả lịch trình cố định ở thì Hiện tại đơn. Chủ ngữ 'Our school' là số ít (song song với động từ 'finishes') -> dùng **starts**."
+  },
+  {
+    "q": "This is ________ new office.",
+    "qVi": "Đây là văn phòng mới của ________.",
+    "key": [
+      "new office",
+      "singular possessive"
+    ],
+    "opts": [
+      "Ms Lan's",
+      "Ms Lans",
+      "Ms Lan",
+      "Ms Lans'"
+    ],
+    "optsVi": [
+      "của cô Lan",
+      "sai chính tả",
+      "cô Lan",
+      "sai chính tả"
+    ],
+    "correct": 0,
+    "exp": "Sở hữu cách với danh từ riêng số ít (Ms Lan) ta thêm **'s** -> **Ms Lan's** new office."
+  },
+  {
+    "q": "The cinema is ________ the bank and the bookshop.",
+    "qVi": "Rạp chiếu phim nằm ________ ngân hàng và hiệu sách.",
+    "key": [
+      "the bank and the bookshop"
+    ],
+    "opts": [
+      "of",
+      "at",
+      "to",
+      "between"
+    ],
+    "optsVi": [
+      "của",
+      "tại",
+      "tới",
+      "ở giữa"
+    ],
+    "correct": 3,
+    "exp": "Cấu trúc chỉ vị trí ở giữa hai địa điểm: **between** A and B."
+  },
+  {
+    "q": "My parents ________ in the garden at the moment.",
+    "qVi": "Bố mẹ tôi ________ trong vườn vào lúc này.",
+    "key": [
+      "My parents",
+      "at the moment"
+    ],
+    "opts": [
+      "work",
+      "works",
+      "are working",
+      "is working"
+    ],
+    "optsVi": [
+      "làm việc (HTĐ)",
+      "làm việc (số ít)",
+      "đang làm việc (HTTD số nhiều)",
+      "đang làm việc (HTTD số ít)"
+    ],
+    "correct": 2,
+    "exp": "Dấu hiệu **at the moment** -> dùng thì Hiện tại tiếp diễn. Chủ ngữ 'My parents' là số nhiều nên dùng **are working**."
+  },
+  {
+    "q": "Tom is ________. He talks a lot and loves meeting new people.",
+    "qVi": "Tom rất ________. Cậu ấy nói nhiều và thích gặp gỡ những người mới.",
+    "key": [
+      "talks a lot",
+      "loves meeting new people"
+    ],
+    "opts": [
+      "shy",
+      "serious",
+      "friendly",
+      "lazy"
+    ],
+    "optsVi": [
+      "nhút nhát",
+      "nghiêm túc",
+      "thân thiện",
+      "lười biếng"
+    ],
+    "correct": 2,
+    "exp": "Người cởi mở, thích kết bạn và giao tiếp với người mới là người **friendly** (thân thiện)."
+  },
+  {
+    "q": "This street is ________ than that one.",
+    "qVi": "Con phố này thì ________ con phố kia.",
+    "key": [
+      "than"
+    ],
+    "opts": [
+      "narrow",
+      "more narrow",
+      "narrowest",
+      "narrower"
+    ],
+    "optsVi": [
+      "hẹp",
+      "ít phổ biến hơn",
+      "hẹp nhất",
+      "hẹp hơn"
+    ],
+    "correct": 3,
+    "exp": "Tính từ 2 âm tiết tận cùng bằng '-ow' (narrow) được coi như tính từ ngắn trong so sánh hơn -> thêm đuôi '-er' thành **narrower** than."
+  },
+  {
+    "q": "My mother buys fruit and vegetables at the ________.",
+    "qVi": "Mẹ tôi mua trái cây và rau củ ở ________.",
+    "key": [
+      "buys fruit and vegetables"
+    ],
+    "opts": [
+      "stadium",
+      "library",
+      "museum",
+      "market"
+    ],
+    "optsVi": [
+      "sân vận động",
+      "thư viện",
+      "bảo tàng",
+      "chợ"
+    ],
+    "correct": 3,
+    "exp": "Nơi mua bán thực phẩm, rau củ quả tươi sống là **market** (chợ)."
+  },
+  {
+    "q": "How ________ eggs do we need for the cake?",
+    "qVi": "Chúng ta cần bao ________ quả trứng cho chiếc bánh?",
+    "key": [
+      "How",
+      "eggs (plural countable)"
+    ],
+    "opts": [
+      "many",
+      "much",
+      "a little",
+      "any"
+    ],
+    "optsVi": [
+      "nhiều (đếm được)",
+      "nhiều (không đếm được)",
+      "một chút",
+      "bất kỳ"
+    ],
+    "correct": 0,
+    "exp": "'eggs' là danh từ đếm được số nhiều -> dùng **How many** để hỏi về số lượng."
+  },
+  {
+    "q": "You ________ touch the animals in the zoo. It is dangerous.",
+    "qVi": "Bạn ________ chạm vào động vật trong sở thú. Điều đó rất nguy hiểm.",
+    "key": [
+      "touch the animals",
+      "dangerous"
+    ],
+    "opts": [
+      "must",
+      "can",
+      "mustn't",
+      "may"
+    ],
+    "optsVi": [
+      "phải",
+      "có thể",
+      "không được phép",
+      "có lẽ"
+    ],
+    "correct": 2,
+    "exp": "Cảnh báo cấm đoán vì sự an toàn (It is dangerous) -> dùng **mustn't** (không được phép)."
+  },
+  {
+    "q": "Nam is talking to his new classmate.\n- Nam: \"Where do you live, Lan?\"\n- Lan: \"________\"",
+    "qVi": "Nam đang nói chuyện với bạn cùng lớp mới.\n- Nam: \"Bạn sống ở đâu vậy Lan?\"\n- Lan: \"________\"",
+    "key": [
+      "Where do you live"
+    ],
+    "opts": [
+      "I'm eleven years old.",
+      "I'm a student.",
+      "I live at 12 Le Loi Street.",
+      "I like reading."
+    ],
+    "optsVi": [
+      "Tớ 11 tuổi.",
+      "Tớ là học sinh.",
+      "Tớ sống ở số 12 đường Lê Lợi.",
+      "Tớ thích đọc sách."
+    ],
+    "correct": 2,
+    "exp": "Câu hỏi về địa chỉ nơi ở (Where do you live?) -> trả lời bằng địa chỉ cụ thể: **I live at 12 Le Loi Street.**"
+  },
+  {
+    "q": "She usually ________ jeans, but today she ________ a skirt.",
+    "qVi": "Cô ấy thường ________ quần jean, nhưng hôm nay cô ấy ________ một chiếc chân váy.",
+    "key": [
+      "usually",
+      "but today"
+    ],
+    "opts": [
+      "is wearing - wears",
+      "wears - is wearing",
+      "wears - wears",
+      "wear - is wearing"
+    ],
+    "optsVi": [
+      "đang mặc - mặc",
+      "mặc - đang mặc",
+      "mặc - mặc",
+      "mặc (số nhiều) - đang mặc"
+    ],
+    "correct": 1,
+    "exp": "Vế 1 có **usually** -> dùng Hiện tại đơn với chủ ngữ 'She' (**wears**). Vế 2 có **but today** -> dùng Hiện tại tiếp diễn (**is wearing**)."
+  },
+  {
+    "q": "Minh and Hoa are talking about the weekend.\n- Minh: \"Why don't we visit Ha Long Bay at the weekend?\"\n- Hoa: \"________\"",
+    "qVi": "Minh và Hoa đang nói chuyện về dịp cuối tuần.\n- Minh: \"Tại sao cuối tuần này chúng ta không đi thăm Vịnh Hạ Long nhỉ?\"\n- Hoa: \"________\"",
+    "key": [
+      "Why don't we"
+    ],
+    "opts": [
+      "Yes, let's. I love the sea.",
+      "No, I'm not. Sorry.",
+      "It's very high.",
+      "You're welcome."
+    ],
+    "optsVi": [
+      "Ừ, đi thôi. Tớ yêu biển.",
+      "Không, tớ không phải. Xin lỗi.",
+      "Nó rất cao.",
+      "Không có chi."
+    ],
+    "correct": 0,
+    "exp": "Đáp lại câu gợi ý **Why don't we + V?** -> dùng **Yes, let's.** (Ừ, chúng ta cùng làm vậy nhé)."
+  }
+        ];
+
+        let answeredSet = new Set();
+        let correctCount = 0;
+        const totalCount = quizData.length;
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            const nav = document.getElementById('q-nav');
+            document.getElementById('stat-total').innerText = totalCount;
+            document.getElementById('final-total').innerText = totalCount;
+
+            quizData.forEach((item, index) => {
+                const displayIndex = index + 1; 
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${index}`;
+                
+                card.innerHTML = `
+                    <div class="question-text">
+                        Question ${displayIndex}. ${item.q}
+                        <div class="trans-text" id="trans-q-${index}">${item.qVi}</div>
+                    </div>
+
+                    <button class="btn-hint-toggle" onclick="toggleHint(${index})">
+                        💡 Gợi ý (Keywords)
+                    </button>
+                    <div class="hint-content" id="hint-box-${index}">
+                        <strong>Keywords:</strong> ${item.key.join('; ')}
+                    </div>
+
+                    <div class="options-list">
+                        ${item.opts.map((opt, i) => `
+                            <button class="option-btn" onclick="checkAnswer(this, ${index}, ${i})">
+                                <span><b>${String.fromCharCode(65 + i)}.</b> ${opt}</span>
+                                <span class="trans-text" id="trans-opt-${index}-${i}">(${item.optsVi[i]})</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="explanation-box" id="exp-${index}"></div>
+
+                    <button class="btn-trans-toggle" id="btn-trans-${index}" onclick="toggleTrans(${index})" disabled title="Hãy chọn đáp án trước để xem dịch nghĩa">
+                        🔒 Dịch nghĩa
+                    </button>
+                `;
+                container.appendChild(card);
+
+                // Sidebar nav item
+                const qNum = document.createElement('div');
+                qNum.className = 'q-num';
+                qNum.id = `nav-${index}`;
+                qNum.innerText = displayIndex;
+                qNum.onclick = () => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if(window.innerWidth <= 768) toggleSidebar();
+                };
+                nav.appendChild(qNum);
+            });
+        }
+
+        // --- Mobile Sidebar Toggle ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function toggleHint(index) {
+            document.getElementById(`hint-box-${index}`).classList.toggle('show');
+        }
+
+        function toggleTrans(index) {
+            const qTrans = document.getElementById(`trans-q-${index}`);
+            const btn = document.getElementById(`btn-trans-${index}`);
+            
+            qTrans.classList.toggle('show');
+            
+            const card = document.getElementById(`q-card-${index}`);
+            const transElements = card.querySelectorAll('.options-list .trans-text');
+            transElements.forEach(el => el.classList.toggle('show'));
+
+            if (qTrans.classList.contains('show')) {
+                btn.innerHTML = '🌐 Ẩn dịch nghĩa';
+                btn.style.backgroundColor = '#e8f0fe';
+                btn.style.color = '#1a73e8';
+            } else {
+                btn.innerHTML = '🌐 Dịch nghĩa';
+                btn.style.backgroundColor = '#f1f3f4';
+                btn.style.color = '#555';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('stat-correct').innerText = correctCount;
+            const score = (correctCount / totalCount * 10).toFixed(1);
+            document.getElementById('stat-score').innerText = score;
+        }
+
+        function checkAnswer(btn, qIndex, optIndex) {
+            if (answeredSet.has(qIndex)) return;
+            answeredSet.add(qIndex);
+
+            const buttons = btn.parentElement.querySelectorAll('.option-btn');
+            const correctIndex = quizData[qIndex].correct;
+            const expBox = document.getElementById(`exp-${qIndex}`);
+            const transBtn = document.getElementById(`btn-trans-${qIndex}`);
+            const navNum = document.getElementById(`nav-${qIndex}`);
+
+            // Enable Translate button
+            if (transBtn.hasAttribute('disabled')) {
+                transBtn.removeAttribute('disabled');
+                transBtn.innerHTML = '🌐 Dịch nghĩa';
+            }
+
+            if (optIndex === correctIndex) {
+                btn.classList.add('correct');
+                navNum.classList.add('done-correct');
+                correctCount++;
+            } else {
+                btn.classList.add('wrong');
+                navNum.classList.add('done-wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            updateStats();
+            buttons.forEach(b => b.classList.add('disabled'));
+
+            const percent = (answeredSet.size / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+
+            expBox.innerHTML = `<strong>Giải thích chi tiết:</strong> ${quizData[qIndex].exp}`;
+            expBox.style.display = 'block';
+        }
+
+        function submitQuiz() {
+            if (window.innerWidth <= 768) toggleSidebar();
+            
+            if (answeredSet.size < totalCount) {
+                const confirmSubmit = confirm(`Bạn mới làm ${answeredSet.size}/${totalCount} câu. Bạn có chắc muốn nộp bài không?`);
+                if (!confirmSubmit) return;
+            }
+
+            const score = (correctCount / totalCount * 10).toFixed(1);
+            let rank = "";
+            if(score >= 9) rank = "Xuất sắc (Excellent)";
+            else if(score >= 8) rank = "Giỏi (Good)";
+            else if(score >= 6.5) rank = "Khá (Fair)";
+            else if(score >= 5) rank = "Trung bình (Average)";
+            else rank = "Cần cố gắng thêm (Poor)";
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-correct').innerText = correctCount;
+            document.getElementById('final-rank').innerText = rank;
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
