@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bài tập Tiếng Anh 6: Tổng hợp (HK1)</title>
+    <title>Bài tập Tiếng Anh 6: Tổng hợp</title>
     <style>
         :root {
             --primary-blue: #e8f0fe;
@@ -291,6 +291,7 @@
             border-left: 4px solid #fbc02d;
             display: none;
             font-size: 0.95em;
+            line-height: 1.5;
         }
 
         /* === MODAL === */
@@ -342,7 +343,7 @@
     <div class="header">
         <div class="header-top">
             <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
-            <h2 class="header-title">Bài tập Tiếng Anh: Tổng hợp (71 Câu)</h2>
+            <h2 class="header-title" id="header-title">Bài tập Tiếng Anh: Tổng hợp</h2>
         </div>
         <div class="progress-container">
             <div id="progress-bar"></div>
@@ -361,7 +362,7 @@
             <div class="stats-box">
                 <div class="stat-item">
                     <span>Số câu đúng:</span>
-                    <span class="stat-value"><span id="stat-correct">0</span>/<span id="stat-total">71</span></span>
+                    <span class="stat-value"><span id="stat-correct">0</span>/<span id="stat-total">0</span></span>
                 </div>
                 <div class="stat-item">
                     <span>Điểm số:</span>
@@ -387,7 +388,7 @@
             <div class="modal-score" id="final-score">0.0</div>
             
             <div class="modal-details">
-                <p>Số câu đúng: <b id="final-correct">0</b> / <span id="final-total">71</span></p>
+                <p>Số câu đúng: <b id="final-correct">0</b> / <span id="final-total">0</span></p>
                 <p>Xếp loại: <b id="final-rank" style="color: #e65100">---</b></p>
             </div>
             
@@ -1237,8 +1238,8 @@
     ],
     "correct": 0,
     "exp": "Đáp lại câu gợi ý **Why don't we + V?** -> dùng **Yes, let's.** (Ừ, chúng ta cùng làm vậy nhé)."
-  }
-         {
+  },
+  {
     "q": "Whose is this calculator? - It’s __________ .",
     "qVi": "Chiếc máy tính cầm tay này của ai vậy? - Nó là của __________.",
     "key": [
@@ -1953,16 +1954,21 @@
     "correct": 1,
     "exp": "Hái hoa trong vườn trường là hành vi bị nghiêm cấm theo nội quy nhà trường -> dùng **mustn’t** (không được phép)."
   }
-     
         ];
 
         let answeredSet = new Set();
         let correctCount = 0;
         const totalCount = quizData.length;
 
+        function formatMarkdownBold(text) {
+            if (!text) return '';
+            return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        }
+
         function initQuiz() {
             const container = document.getElementById('quiz-container');
             const nav = document.getElementById('q-nav');
+            document.getElementById('header-title').innerText = `Bài tập Tiếng Anh: Tổng hợp (${totalCount} Câu)`;
             document.getElementById('stat-total').innerText = totalCount;
             document.getElementById('final-total').innerText = totalCount;
 
@@ -1974,8 +1980,8 @@
                 
                 card.innerHTML = `
                     <div class="question-text">
-                        Question ${displayIndex}. ${item.q}
-                        <div class="trans-text" id="trans-q-${index}">${item.qVi}</div>
+                        Question ${displayIndex}. ${formatMarkdownBold(item.q)}
+                        <div class="trans-text" id="trans-q-${index}">${formatMarkdownBold(item.qVi)}</div>
                     </div>
 
                     <button class="btn-hint-toggle" onclick="toggleHint(${index})">
@@ -1988,8 +1994,8 @@
                     <div class="options-list">
                         ${item.opts.map((opt, i) => `
                             <button class="option-btn" onclick="checkAnswer(this, ${index}, ${i})">
-                                <span><b>${String.fromCharCode(65 + i)}.</b> ${opt}</span>
-                                <span class="trans-text" id="trans-opt-${index}-${i}">(${item.optsVi[i]})</span>
+                                <span><b>${String.fromCharCode(65 + i)}.</b> ${formatMarkdownBold(opt)}</span>
+                                <span class="trans-text" id="trans-opt-${index}-${i}">(${formatMarkdownBold(item.optsVi[i])})</span>
                             </button>
                         `).join('')}
                     </div>
@@ -2086,7 +2092,7 @@
             const percent = (answeredSet.size / quizData.length) * 100;
             document.getElementById('progress-bar').style.width = percent + '%';
 
-            expBox.innerHTML = `<strong>Giải thích chi tiết:</strong> ${quizData[qIndex].exp}`;
+            expBox.innerHTML = `<strong>Giải thích chi tiết:</strong> ${formatMarkdownBold(quizData[qIndex].exp)}`;
             expBox.style.display = 'block';
         }
 
