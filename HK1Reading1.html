@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cloze Test - 3 Passages (Guided)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary-bg: #f0f2f5;
+            --white: #ffffff;
+            --text-main: #202124;
+            --border: #dadce0;
+            --orange: #f59e0b;
+            --green: #1e8e3e;
+            --red: #d93025;
+            --header-height: 60px;
+            --panel-height: 42vh;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--secondary-bg);
+            color: var(--text-main);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- 1. HEADER MOBILE --- */
+        .mobile-header {
+            display: none;
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--header-height);
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            align-items: center;
+            padding: 0 15px;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .menu-btn { font-size: 1.3rem; color: #555; padding: 5px 10px; cursor: pointer; }
+        .mobile-score { font-weight: 800; color: var(--primary); font-size: 1.05rem; }
+
+        /* --- 2. SIDEBAR --- */
+        .sidebar {
+            width: 300px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            height: 100%; flex-shrink: 0;
+            z-index: 200;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header h3 { margin: 0; color: var(--primary); font-size: 1.15rem; }
+        .close-sidebar-btn { display: none; font-size: 1.2rem; cursor: pointer; }
+        .stats-area { padding: 15px 20px; background: #f8f9fa; border-bottom: 1px solid var(--border); }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.95rem; }
+        .stat-value { font-weight: 800; color: var(--primary); }
+
+        .ex-switcher { display: flex; gap: 6px; padding: 12px 20px 0; }
+        .ex-tab {
+            flex: 1; padding: 7px 4px; border: 1px solid var(--border); background: #fff;
+            border-radius: 7px; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: #555;
+        }
+        .ex-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .question-grid-container { flex: 1; padding: 16px 20px; overflow-y: auto; }
+        .q-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .q-cell {
+            aspect-ratio: 1.3; background: var(--white); border: 1px solid var(--border);
+            border-radius: 8px; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; font-weight: 700; color: #666; transition: 0.2s;
+        }
+        .q-cell.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .q-cell.done { background: #e6f4ea; color: var(--green); border-color: var(--green); }
+        .q-cell.wrong { background: #fce8e6; color: var(--red); border-color: var(--red); }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 199; }
+
+        /* --- 3. MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex; justify-content: center;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+        .content-wrapper { display: flex; width: 100%; max-width: 1200px; gap: 25px; }
+
+        .text-panel {
+            flex: 2;
+            background: var(--white); border-radius: 12px; padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            height: fit-content;
+            line-height: 2.05; font-size: 1.12rem; color: #333;
+        }
+
+        .gap {
+            display: inline-block; min-width: 58px; border-bottom: 2px solid #9aa0a6;
+            color: var(--primary); font-weight: 700; text-align: center;
+            cursor: pointer; padding: 1px 8px; transition: 0.2s; border-radius: 4px;
+        }
+        .gap.active-gap { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .gap.correct { background: #e6f4ea; color: var(--green); border-bottom-color: var(--green); }
+        .gap.wrong { background: #e6f4ea; color: var(--green); border-bottom-color: var(--red); }
+
+        .signal-word.highlighted { background-color: #fff176; font-weight: 700; color: #111; border-radius: 3px; padding: 0 2px; }
+
+        /* QUESTION PANEL */
+        .question-panel {
+            flex: 1; min-width: 360px;
+            position: sticky; top: 0; height: fit-content;
+        }
+        .q-card { background: var(--white); border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .hints-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+        .hint-item { border: 1px solid #e6e8eb; border-radius: 8px; overflow: hidden; background: #fafafa; }
+        .hint-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.9rem; font-weight: 700; }
+        .hint-cost { font-size: 0.75rem; color: var(--red); background: #fce8e6; padding: 2px 7px; border-radius: 10px; }
+        .hint-content { padding: 10px 12px; background: white; border-top: 1px solid #eee; font-size: 0.93rem; display: none; line-height: 1.55; color: #3c4043; }
+        .hint-content.show { display: block; }
+
+        .explanation-box {
+            margin-top: 14px; padding: 12px 14px; border-radius: 8px;
+            background: #f1f8f4; border-left: 4px solid var(--green);
+            font-size: 0.92rem; line-height: 1.55; color: #202124;
+        }
+        .explanation-box.is-wrong {
+            background: #fef7f6; border-left-color: var(--red);
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .option-btn {
+            padding: 11px 13px; border: 1px solid var(--border); background: white;
+            border-radius: 8px; cursor: pointer; text-align: left; font-size: 0.98rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .option-label { font-weight: 800; color: #555; min-width: 22px; }
+        .option-text { flex: 1; }
+        .correct-select { background: #e6f4ea !important; border-color: var(--green) !important; color: var(--green) !important; font-weight: 700; }
+        .wrong-select { background: #fce8e6 !important; border-color: var(--red) !important; color: var(--red) !important; }
+
+        .mobile-collapse-btn { display: none; }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; padding-top: var(--header-height); }
+            .mobile-header { display: flex; }
+
+            .sidebar {
+                position: fixed; left: 0; top: 0; bottom: 0;
+                width: 85%; max-width: 320px;
+                transform: translateX(-100%);
+                box-shadow: 2px 0 15px rgba(0,0,0,0.2);
+            }
+            .sidebar.active { transform: translateX(0); }
+            .sidebar-overlay.active { display: block; }
+            .close-sidebar-btn { display: block; }
+
+            .main-content {
+                display: block; width: 100%; padding: 0;
+                height: calc(100vh - var(--header-height));
+            }
+            .content-wrapper { flex-direction: column; width: 100%; }
+
+            .text-panel {
+                width: 100%; border-radius: 0; box-shadow: none;
+                padding: 20px; padding-bottom: 65vh;
+            }
+
+            .question-panel {
+                position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+                width: 100%; z-index: 150;
+                transform: translateY(120%);
+                transition: transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
+            }
+            .question-panel.active { transform: translateY(0); }
+
+            .q-card {
+                border-radius: 20px 20px 0 0;
+                padding: 14px 18px 20px;
+                box-shadow: 0 -5px 25px rgba(0,0,0,0.15);
+                height: var(--panel-height); max-height: var(--panel-height);
+                overflow-y: auto; border-top: 1px solid #ddd; position: relative;
+            }
+            .drag-handle { width: 40px; height: 5px; background: #e0e0e0; border-radius: 10px; margin: 0 auto 10px; }
+            .mobile-collapse-btn {
+                display: flex; justify-content: center; align-items: center;
+                width: 28px; height: 28px; background: #f1f3f4; border-radius: 50%;
+                position: absolute; right: 15px; top: 12px; cursor: pointer; color: #555;
+            }
+            #empty-state { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-header">
+        <div class="menu-btn" onclick="app.toggleSidebar()"><i class="fas fa-bars"></i></div>
+        <div class="mobile-score"><span id="m-score">0</span> / <span id="m-max">0</span></div>
+        <div class="menu-btn" onclick="app.scrollToTop()"><i class="fas fa-arrow-up"></i></div>
+    </div>
+
+    <div class="sidebar-overlay" onclick="app.toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-book-open"></i> Cloze Test (3 Bài)</h3>
+            <i class="fas fa-times close-sidebar-btn" onclick="app.toggleSidebar()"></i>
+        </div>
+        <div class="ex-switcher" id="ex-tabs"></div>
+        <div class="stats-area">
+            <div class="stat-row">
+                <span>Điểm số:</span>
+                <span class="stat-value"><span id="current-score">0</span> / <span id="max-score">0</span></span>
+            </div>
+            <div style="font-size: 0.84rem; color: #666;">
+                * 5đ/câu. Trừ 1đ/gợi ý (mở theo thứ tự).
+            </div>
+        </div>
+        <div class="question-grid-container">
+            <div style="font-weight:700; margin-bottom:10px;">Câu hỏi bài hiện tại</div>
+            <div id="sidebar-grid" class="q-grid"></div>
+        </div>
+        <div style="padding: 18px 20px; border-top:1px solid #eee;">
+            <button onclick="app.nextExercise()" style="width:100%; padding:11px; background:var(--primary); color:white; border:none; border-radius:6px; font-weight:700; cursor:pointer;">
+                Bài tiếp theo <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+        <div class="content-wrapper">
+            <div class="text-panel">
+                <h2 id="ex-title" style="margin-top:0; color:var(--primary); font-size:1.3rem; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px;">Loading...</h2>
+                <div id="ex-content"></div>
+            </div>
+
+            <div class="question-panel" id="question-panel">
+                <div class="q-card" id="q-card-area">
+                    <div class="drag-handle"></div>
+                    <div class="mobile-collapse-btn" onclick="app.closeQuestionPanel()"><i class="fas fa-chevron-down"></i></div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-right: 40px;">
+                        <h3 style="margin:0; font-size:1.1rem;">Câu <span id="q-number">...</span></h3>
+                        <span id="q-points-badge" style="background:var(--primary); color:white; padding:2px 9px; border-radius:12px; font-size:0.8rem; font-weight:700;">5 pts</span>
+                    </div>
+
+                    <div class="hints-list" id="hints-container"></div>
+                    <div class="options-grid" id="options-container"></div>
+                    <div id="explanation-container"></div>
+                </div>
+
+                <div id="empty-state" style="text-align:center; color:#888; margin-top:50px;">
+                    <i class="fas fa-mouse-pointer" style="font-size:2rem; margin-bottom:10px;"></i>
+                    <p>Chọn ô trống (20, 21, 22) để bắt đầu</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const exercises = [
+            {
+                id: 1,
+                title: "Notice: My Neighbourhood",
+                content: `
+                    <p>Welcome to my neighbourhood! It's a quiet and friendly place. There are many houses and some shops near my home. The people in my neighbourhood are very friendly. There is a big
+                    <span id="gap-1-20" class="gap" onclick="app.selectQuestion(1, 20)">(20) ______</span>
+                    <span id="sig-1-20-1" class="signal-word">where children can play</span>. My house is
+                    <span id="gap-1-21" class="gap" onclick="app.selectQuestion(1, 21)">(21) ______</span>
+                    <span id="sig-1-21-1" class="signal-word">a supermarket</span>, so I can buy food easily. It is a nice place to live because everything is
+                    <span id="gap-1-22" class="gap" onclick="app.selectQuestion(1, 22)">(22) ______</span>.</p>
+                `,
+                questions: [
+                    {
+                        id: 20, correct: "D", signalIds: ["sig-1-20-1"],
+                        options: [
+                            {id: "A", text: "market"}, {id: "B", text: "museum"},
+                            {id: "C", text: "railway station"}, {id: "D", text: "park"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> 4 đáp án đều là danh từ chỉ địa điểm công cộng → Câu hỏi <strong>Từ vựng / Ngữ cảnh</strong>.",
+                            "<strong>Signal:</strong> Mệnh đề quan hệ ngay sau chỗ trống: <em>where children can play</em>.",
+                            "<strong>Logic:</strong> Nơi nào phù hợp để trẻ em vui chơi ngoài trời hằng ngày?",
+                            "<strong>Translation:</strong> A. chợ | B. bảo tàng | C. ga tàu | D. công viên."
+                        ],
+                        explanation: "<strong>D. park</strong> đúng vì mệnh đề <em>where children can play</em> mô tả chức năng vui chơi của công viên. Các địa điểm còn lại không phải nơi vui chơi chính của trẻ."
+                    },
+                    {
+                        id: 21, correct: "B", signalIds: ["sig-1-21-1"],
+                        options: [
+                            {id: "A", text: "next"}, {id: "B", text: "near"},
+                            {id: "C", text: "front of"}, {id: "D", text: "on"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Bẫy <strong>Giới từ / Cụm giới từ chỉ vị trí</strong> (dễ nhầm thiếu từ).",
+                            "<strong>Signal:</strong> Đứng ngay trước cụm danh từ <em>a supermarket</em>, không có <em>to</em> hay <em>in</em>.",
+                            "<strong>Logic:</strong> <em>next</em> cần <em>to</em>; <em>front of</em> thiếu <em>in</em>; <em>on</em> nghĩa là trên bề mặt.",
+                            "<strong>Translation:</strong> A. kế (thiếu to) | B. gần | C. trước (thiếu in) | D. trên."
+                        ],
+                        explanation: "<strong>B. near</strong> đứng trực tiếp trước danh từ (<em>near a supermarket</em>). Cần phân biệt: <em>next to</em>, <em>in front of</em>."
+                    },
+                    {
+                        id: 22, correct: "A", signalIds: [],
+                        options: [
+                            {id: "A", text: "clean"}, {id: "B", text: "dirty"},
+                            {id: "C", text: "noisy"}, {id: "D", text: "far"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Tính từ trái sắc thái → Câu hỏi <strong>Sắc thái ngữ nghĩa</strong>.",
+                            "<strong>Signal:</strong> Vế trước khẳng định <em>It is a nice place to live because...</em>.",
+                            "<strong>Logic:</strong> Lý do làm khu dân cư đáng sống phải mang sắc thái tích cực.",
+                            "<strong>Translation:</strong> A. sạch sẽ | B. bẩn | C. ồn ào | D. xa."
+                        ],
+                        explanation: "<strong>A. clean</strong> mang nghĩa tích cực, đồng nhất với <em>nice place to live</em>. <em>dirty</em>, <em>noisy</em>, <em>far</em> đều tạo lý do bất tiện."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "School Announcement",
+                content: `
+                    <p>Welcome to Ba’s new school! We are excited to share some fun activities with all of you. This year, students can join exciting clubs like sports, music, and
+                    <span id="gap-2-20" class="gap" onclick="app.selectQuestion(2, 20)">(20) ______</span>!
+                    There is also a special art exhibition happening this Friday. It will be held
+                    <span id="gap-2-21" class="gap" onclick="app.selectQuestion(2, 21)">(21) ______</span>
+                    <span id="sig-2-21-1" class="signal-word">of the main hall</span>, so don’t miss it!
+                    Don’t forget to check out our
+                    <span id="gap-2-22" class="gap" onclick="app.selectQuestion(2, 22)">(22) ______</span>
+                    <span id="sig-2-22-1" class="signal-word">science project</span> on display. We are proud of everyone’s hard work! Let's make this year memorable and full of learning.</p>
+                `,
+                questions: [
+                    {
+                        id: 20, correct: "B", signalIds: [],
+                        options: [
+                            {id: "A", text: "game"}, {id: "B", text: "art"},
+                            {id: "C", text: "math"}, {id: "D", text: "history"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Danh từ chủ đề/môn học → Câu hỏi <strong>Ngữ cảnh & Liên kết câu sau</strong>.",
+                            "<strong>Signal:</strong> Liệt kê song song <em>sports, music, and ___</em> + câu sau nhắc <em>art exhibition</em>.",
+                            "<strong>Logic:</strong> Tìm câu lạc bộ gắn liền với hoạt động triển lãm nghệ thuật sắp diễn ra.",
+                            "<strong>Translation:</strong> A. trò chơi | B. mỹ thuật/nghệ thuật | C. toán | D. lịch sử."
+                        ],
+                        explanation: "<strong>B. art</strong> tạo sự liên kết trực tiếp với <em>art exhibition</em> ở câu kế tiếp và phù hợp với danh sách câu lạc bộ năng khiếu."
+                    },
+                    {
+                        id: 21, correct: "D", signalIds: ["sig-2-21-1"],
+                        options: [
+                            {id: "A", text: "on top of"}, {id: "B", text: "next to"},
+                            {id: "C", text: "behind"}, {id: "D", text: "in front"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Bẫy <strong>Ghép cụm giới từ</strong> với <em>of</em> phía sau.",
+                            "<strong>Signal:</strong> Ngay sau chỗ trống là <em>of the main hall</em>.",
+                            "<strong>Logic:</strong> Chỉ có một phương án ghép đúng thành cụm <em>in front of</em>.",
+                            "<strong>Translation:</strong> A. trên đỉnh | B. bên cạnh | C. phía sau | D. phía trước (ghép với of)."
+                        ],
+                        explanation: "<strong>D. in front</strong> kết hợp với <em>of the main hall</em> tạo cụm giới từ chuẩn <em>in front of</em>."
+                    },
+                    {
+                        id: 22, correct: "C", signalIds: ["sig-2-22-1"],
+                        options: [
+                            {id: "A", text: "boring"}, {id: "B", text: "bad"},
+                            {id: "C", text: "amazing"}, {id: "D", text: "noisy"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Tính từ đánh giá → Câu hỏi <strong>Ngữ cảnh tích cực</strong>.",
+                            "<strong>Signal:</strong> Câu sau khen <em>proud of everyone’s hard work</em>.",
+                            "<strong>Logic:</strong> Sản phẩm trưng bày để tự hào cần tính từ khen ngợi.",
+                            "<strong>Translation:</strong> A. nhàm chán | B. tệ | C. tuyệt vời | D. ồn ào."
+                        ],
+                        explanation: "<strong>C. amazing</strong> phù hợp với tinh thần quảng bá và niềm tự hào của nhà trường."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Notice: Sunny Bay Neighbourhood",
+                content: `
+                    <p><span id="gap-3-20" class="gap" onclick="app.selectQuestion(3, 20)">(20) ______</span>
+                    <span id="sig-3-20-1" class="signal-word">to Sunny Bay Neighbourhood</span>!
+                    This is a wide and peaceful place with a beautiful bay and small island. Remember to
+                    <span id="gap-3-21" class="gap" onclick="app.selectQuestion(3, 21)">(21) ______</span>
+                    <span id="sig-3-21-1" class="signal-word">the tour guide</span> if you don’t want to be lost. Call us
+                    <span id="gap-3-22" class="gap" onclick="app.selectQuestion(3, 22)">(22) ______</span>
+                    <span id="sig-3-22-1" class="signal-word">more services</span>. We hope you enjoy your time here!</p>
+                `,
+                questions: [
+                    {
+                        id: 20, correct: "B", signalIds: ["sig-3-20-1"],
+                        options: [
+                            {id: "A", text: "Welcomed"}, {id: "B", text: "Welcome"},
+                            {id: "C", text: "Welcomes"}, {id: "D", text: "Welcome to"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Dạng động từ đầu câu chào đón → Câu hỏi <strong>Ngữ pháp / Cấu trúc</strong>.",
+                            "<strong>Signal:</strong> Sau chỗ trống đã có sẵn giới từ <em>to Sunny Bay Neighbourhood</em>.",
+                            "<strong>Logic:</strong> Câu mệnh lệnh/lời chào dùng nguyên mẫu; tránh lặp <em>to</em>.",
+                            "<strong>Translation:</strong> A. Quá khứ/PP | B. Chào mừng (nguyên mẫu) | C. Chia ngôi 3 | D. Lặp giới từ to."
+                        ],
+                        explanation: "<strong>B. Welcome</strong> đúng vì sau ô trống đã có <em>to</em> (chọn D sẽ bị lặp <em>Welcome to to</em>)."
+                    },
+                    {
+                        id: 21, correct: "D", signalIds: ["sig-3-21-1"],
+                        options: [
+                            {id: "A", text: "following"}, {id: "B", text: "to follow"},
+                            {id: "C", text: "follows"}, {id: "D", text: "follow"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Chia động từ sau cụm nhắc nhở → Câu hỏi <strong>Cấu trúc ngữ pháp</strong>.",
+                            "<strong>Signal:</strong> Cấu trúc <em>Remember to + V(inf)</em> đứng trước chỗ trống.",
+                            "<strong>Logic:</strong> Sau <em>to</em> trong cấu trúc này dùng động từ nguyên mẫu không <em>to</em>.",
+                            "<strong>Translation:</strong> A. V-ing | B. dư to | C. chia số ít | D. đi theo (nguyên mẫu)."
+                        ],
+                        explanation: "<strong>D. follow</strong> hoàn thiện cấu trúc <em>Remember to follow</em> (nhớ đi theo hướng dẫn viên)."
+                    },
+                    {
+                        id: 22, correct: "C", signalIds: ["sig-3-22-1"],
+                        options: [
+                            {id: "A", text: "with"}, {id: "B", text: "from"},
+                            {id: "C", text: "for"}, {id: "D", text: "to"}
+                        ],
+                        hints: [
+                            "<strong>Enemy:</strong> Giới từ đi sau động từ liên hệ → Câu hỏi <strong>Collocation / Giới từ</strong>.",
+                            "<strong>Signal:</strong> <em>Call us ___ more services</em> (liên hệ để hỏi/nhận thêm dịch vụ).",
+                            "<strong>Logic:</strong> Giới từ chỉ mục đích/đối tượng cần hỏi thêm là <em>for</em>.",
+                            "<strong>Translation:</strong> A. cùng với | B. từ | C. cho/để (hỏi thêm) | D. tới."
+                        ],
+                        explanation: "<strong>C. for</strong> đúng trong ngữ cảnh <em>call us for more services</em> (gọi cho chúng tôi để biết thêm dịch vụ)."
+                    }
+                ]
+            }
+        ];
+
+        const app = {
+            state: { exIdx: 0, activeQId: null, currentScore: 0, maxScore: 0, qMap: {} },
+
+            initAllMaps: function() {
+                let total = 0;
+                exercises.forEach((ex, exIdx) => {
+                    ex.questions.forEach(q => {
+                        const key = `${exIdx}-${q.id}`;
+                        if (!this.state.qMap[key]) {
+                            this.state.qMap[key] = {
+                                points: 5,
+                                hintsOpen: [false, false, false, false],
+                                answered: false,
+                                userChoice: null
+                            };
+                        }
+                        total += 5;
+                    });
+                });
+                this.state.maxScore = total;
+            },
+
+            renderTabs: function() {
+                const tabs = document.getElementById('ex-tabs');
+                tabs.innerHTML = '';
+                exercises.forEach((ex, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = `ex-tab ${i === this.state.exIdx ? 'active' : ''}`;
+                    btn.innerText = `Bài ${i + 1}`;
+                    btn.onclick = () => this.initExercise(i);
+                    tabs.appendChild(btn);
+                });
+            },
+
+            initExercise: function(index) {
+                if (!this.state.maxScore) this.initAllMaps();
+                if (index >= exercises.length) index = 0;
+                this.state.exIdx = index;
+                this.state.activeQId = null;
+
+                const exData = exercises[index];
+                document.getElementById('ex-title').innerText = exData.title;
+                document.getElementById('ex-content').innerHTML = exData.content;
+                this.renderTabs();
+                this.scrollToTop();
+                this.closeQuestionPanel();
+
+                if (window.innerWidth > 900) {
+                    document.getElementById('empty-state').style.display = 'block';
+                    document.getElementById('q-card-area').style.display = 'none';
+                }
+
+                const grid = document.getElementById('sidebar-grid');
+                grid.innerHTML = '';
+                exData.questions.forEach(q => {
+                    const qState = this.state.qMap[`${index}-${q.id}`];
+                    const cell = document.createElement('div');
+                    cell.className = 'q-cell';
+                    cell.id = `cell-${q.id}`;
+                    cell.innerText = q.id;
+                    if (qState.answered) {
+                        cell.classList.add(qState.userChoice === q.correct ? 'done' : 'wrong');
+                    }
+                    cell.onclick = () => {
+                        this.selectQuestion(index + 1, q.id, true);
+                        if (window.innerWidth <= 900) this.toggleSidebar();
+                    };
+                    grid.appendChild(cell);
+
+                    if (qState.answered) {
+                        const gap = document.getElementById(`gap-${index + 1}-${q.id}`);
+                        const opt = q.options.find(o => o.id === q.correct);
+                        if (gap && opt) {
+                            gap.innerText = opt.text;
+                            gap.classList.add(qState.userChoice === q.correct ? 'correct' : 'wrong');
+                        }
+                    }
+                });
+                this.updateStats();
+            },
+
+            selectQuestion: function(exId, qId, shouldScroll = true) {
+                const realIndex = exId - 1;
+                this.state.exIdx = realIndex;
+                this.state.activeQId = qId;
+
+                document.querySelectorAll('.gap').forEach(e => e.classList.remove('active-gap'));
+                const gap = document.getElementById(`gap-${exId}-${qId}`);
+                if (gap) gap.classList.add('active-gap');
+
+                document.querySelectorAll('.q-cell').forEach(e => e.classList.remove('active'));
+                const cell = document.getElementById(`cell-${qId}`);
+                if (cell) cell.classList.add('active');
+
+                document.getElementById('empty-state').style.display = 'none';
+                document.getElementById('q-card-area').style.display = 'block';
+                document.getElementById('question-panel').classList.add('active');
+
+                this.renderQuestionPanel(realIndex, qId);
+
+                if (shouldScroll && window.innerWidth <= 900 && gap) {
+                    setTimeout(() => {
+                        const container = document.getElementById('main-content');
+                        const gapRect = gap.getBoundingClientRect();
+                        const containerRect = container.getBoundingClientRect();
+                        const targetScroll = container.scrollTop + (gapRect.top - containerRect.top) - 70;
+                        container.scrollTo({ top: targetScroll, behavior: 'smooth' });
+                    }, 220);
+                }
+            },
+
+            renderQuestionPanel: function(exIndex, qId) {
+                const exData = exercises[exIndex];
+                const qData = exData.questions.find(q => q.id === qId);
+                const qState = this.state.qMap[`${exIndex}-${qId}`];
+
+                document.getElementById('q-number').innerText = qId;
+                this.renderPointsBadge(qState);
+                this.renderHints(exIndex, qId, qData, qState);
+                this.renderOptions(exIndex, qId, qData, qState);
+                this.renderExplanation(qData, qState);
+
+                document.querySelectorAll('.signal-word').forEach(e => e.classList.remove('highlighted'));
+                if (qState.hintsOpen[1] && qData.signalIds) {
+                    qData.signalIds.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.classList.add('highlighted');
+                    });
+                }
+            },
+
+            renderPointsBadge: function(qState) {
+                const badge = document.getElementById('q-points-badge');
+                badge.innerText = `${qState.points} pts`;
+                badge.style.background = qState.answered
+                    ? (qState.userChoice ? (qState.points > 0 ? 'var(--green)' : 'var(--red)') : 'var(--primary)')
+                    : 'var(--primary)';
+            },
+
+            renderHints: function(exIndex, qId, qData, qState) {
+                const container = document.getElementById('hints-container');
+                container.innerHTML = '';
+                qData.hints.forEach((hintText, i) => {
+                    const isOpen = qState.hintsOpen[i] || qState.answered;
+                    const isLocked = i > 0 && !qState.hintsOpen[i - 1] && !qState.answered;
+
+                    const div = document.createElement('div');
+                    div.className = 'hint-item';
+                    div.innerHTML = `
+                        <div class="hint-header" onclick="app.openHint(${exIndex}, ${qId}, ${i})" style="opacity:${isLocked ? 0.5 : 1}">
+                            <span><i class="fas ${isOpen ? 'fa-book-open' : (isLocked ? 'fa-lock' : 'fa-lightbulb')}" style="color:${isOpen ? 'var(--primary)' : 'var(--orange)'};margin-right:8px;"></i>Gợi ý ${i + 1}</span>
+                            ${(!qState.hintsOpen[i] && !qState.answered) ? '<span class="hint-cost">-1đ</span>' : ''}
+                        </div>
+                        <div class="hint-content ${isOpen ? 'show' : ''}">${hintText}</div>
+                    `;
+                    container.appendChild(div);
+                });
+            },
+
+            openHint: function(exIndex, qId, i) {
+                const qState = this.state.qMap[`${exIndex}-${qId}`];
+                if (qState.answered || qState.hintsOpen[i]) return;
+                if (i > 0 && !qState.hintsOpen[i - 1]) {
+                    alert("Vui lòng mở gợi ý theo thứ tự!");
+                    return;
+                }
+                if (qState.points > 0) qState.points--;
+                qState.hintsOpen[i] = true;
+                this.renderQuestionPanel(exIndex, qId);
+            },
+
+            renderOptions: function(exIndex, qId, qData, qState) {
+                const container = document.getElementById('options-container');
+                container.innerHTML = '';
+                qData.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerHTML = `<span class="option-label">${opt.id}.</span> <span class="option-text">${opt.text}</span>`;
+
+                    if (qState.answered) {
+                        btn.disabled = true;
+                        if (opt.id === qData.correct) btn.classList.add('correct-select');
+                        if (opt.id === qState.userChoice && opt.id !== qData.correct) btn.classList.add('wrong-select');
+                    } else {
+                        btn.onclick = () => this.submitAnswer(exIndex, qId, opt.id);
+                    }
+                    container.appendChild(btn);
+                });
+            },
+
+            renderExplanation: function(qData, qState) {
+                const container = document.getElementById('explanation-container');
+                if (!qState.answered) {
+                    container.innerHTML = '';
+                    return;
+                }
+                const isCorrect = qState.userChoice === qData.correct;
+                const chosenOpt = qData.options.find(o => o.id === qState.userChoice);
+                const statusText = isCorrect
+                    ? `Chính xác (+${qState.points}đ). `
+                    : `Bạn chọn ${qState.userChoice} (${chosenOpt ? chosenOpt.text : ''}) — chưa đúng. `;
+
+                container.innerHTML = `
+                    <div class="explanation-box ${isCorrect ? '' : 'is-wrong'}">
+                        <strong>${statusText}</strong>${qData.explanation}
+                    </div>
+                `;
+            },
+
+            submitAnswer: function(exIndex, qId, choiceId) {
+                const qState = this.state.qMap[`${exIndex}-${qId}`];
+                if (qState.answered) return;
+
+                const exData = exercises[exIndex];
+                const qData = exData.questions.find(q => q.id === qId);
+
+                qState.answered = true;
+                qState.userChoice = choiceId;
+
+                const gap = document.getElementById(`gap-${exIndex + 1}-${qId}`);
+                const cell = document.getElementById(`cell-${qId}`);
+                const correctOpt = qData.options.find(o => o.id === qData.correct);
+
+                if (choiceId === qData.correct) {
+                    this.state.currentScore += qState.points;
+                    if (gap) { gap.classList.add('correct'); gap.innerText = correctOpt.text; }
+                    if (cell) cell.classList.add('done');
+                } else {
+                    qState.points = 0;
+                    if (gap) { gap.classList.add('wrong'); gap.innerText = correctOpt.text; }
+                    if (cell) cell.classList.add('wrong');
+                }
+
+                this.updateStats();
+                this.renderQuestionPanel(exIndex, qId);
+            },
+
+            updateStats: function() {
+                const s = this.state.currentScore;
+                const m = this.state.maxScore;
+                ['current-score', 'm-score'].forEach(id => document.getElementById(id).innerText = s);
+                ['max-score', 'm-max'].forEach(id => document.getElementById(id).innerText = m);
+            },
+
+            toggleSidebar: function() {
+                document.getElementById('sidebar').classList.toggle('active');
+                document.querySelector('.sidebar-overlay').classList.toggle('active');
+            },
+
+            closeQuestionPanel: function() {
+                document.getElementById('question-panel').classList.remove('active');
+            },
+
+            scrollToTop: function() {
+                document.getElementById('main-content').scrollTop = 0;
+            },
+
+            nextExercise: function() {
+                this.initExercise((this.state.exIdx + 1) % exercises.length);
+            }
+        };
+
+        app.initExercise(0);
+    </script>
+</body>
+</html>
