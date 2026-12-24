@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bài tập Tiếng Anh 6: Tổng hợp</title>
+    <style>
+        :root {
+            --primary-blue: #e8f0fe;
+            --dark-blue: #1a73e8;
+            --border-color: #dadce0;
+            --correct-green: #1e8e3e;
+            --wrong-red: #d93025;
+            --trans-color: #5f6368;
+            --hint-bg: #fff8e1;
+            --hint-text: #f57f17;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* === HEADER === */
+        .header {
+            background: white;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 101;
+            flex-shrink: 0;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #5f6368;
+            padding: 5px;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 1.2em;
+            color: #202124;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--dark-blue);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        /* === MAIN LAYOUT === */
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: 280px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        .stats-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            color: #333;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+
+        .nav-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .q-num {
+            aspect-ratio: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9em;
+            background: #fff;
+        }
+
+        .q-num.done-correct { background-color: #e6f4ea; border-color: var(--correct-green); color: var(--correct-green); font-weight: bold; }
+        .q-num.done-wrong { background-color: #fce8e6; border-color: var(--wrong-red); color: var(--wrong-red); font-weight: bold; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--dark-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* === QUIZ AREA === */
+        .quiz-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            padding-bottom: 20px;
+        }
+
+        .question-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            color: #202124;
+        }
+
+        .btn-hint-toggle {
+            align-self: flex-start;
+            background-color: white;
+            border: 1px solid #ffb74d;
+            color: #f57f17;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .hint-content {
+            display: none;
+            background-color: #fff3e0;
+            border-left: 4px solid #ffb74d;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 0.95em;
+            color: #e65100;
+        }
+        .hint-content.show { display: block; animation: fadeIn 0.3s; }
+
+        .options-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1em;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.4;
+            transition: background-color 0.2s;
+        }
+
+        .option-btn:active { background-color: #f1f3f4; }
+        .option-btn.disabled { cursor: default; opacity: 0.9; }
+        .option-btn.correct { background-color: #e6f4ea; border-color: var(--correct-green); color: var(--correct-green); }
+        .option-btn.wrong { background-color: #fce8e6; border-color: var(--wrong-red); color: var(--wrong-red); }
+
+        .btn-trans-toggle {
+            margin-top: 20px;
+            align-self: flex-start;
+            background: #f1f3f4;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+        .btn-trans-toggle:disabled { opacity: 0.5; background-color: #eee; }
+
+        .trans-text {
+            display: none;
+            color: var(--trans-color);
+            font-style: italic;
+            font-size: 0.95em;
+            margin-top: 5px;
+            font-weight: normal;
+            border-top: 1px dashed #eee;
+            padding-top: 4px;
+        }
+        .trans-text.show { display: block; animation: fadeIn 0.3s; }
+
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #fffde7;
+            border-left: 4px solid #fbc02d;
+            display: none;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        /* === MODAL === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: zoomIn 0.3s;
+        }
+        .modal-score { font-size: 3.5em; font-weight: bold; color: var(--dark-blue); margin: 10px 0; }
+        .modal-details { margin: 20px 0; background: #f8f9fa; padding: 15px; border-radius: 8px; }
+        .modal-btn { padding: 12px 30px; background: var(--dark-blue); color: white; border: none; border-radius: 8px; font-size: 1.1em; cursor: pointer; width: 100%; }
+
+        /* === RESPONSIVE FIXES === */
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            body { height: auto; overflow: auto; }
+            .main-container { padding: 10px; display: block; height: auto; overflow: visible; }
+            .sidebar { position: fixed; top: 0; left: 0; width: 80%; max-width: 300px; height: 100%; margin: 0; border-radius: 0; border: none; transform: translateX(-100%); box-shadow: 2px 0 10px rgba(0,0,0,0.2); }
+            .sidebar.active { transform: translateX(0); }
+            .sidebar-overlay.active { display: block; }
+            .quiz-area { padding: 0; height: auto; overflow: visible; margin-bottom: 50px; }
+            .question-card { padding: 15px; margin-bottom: 15px; }
+            .options-list { grid-template-columns: 1fr; }
+            .header-title { font-size: 1em; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-top">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <h2 class="header-title" id="header-title">Bài tập Tiếng Anh: Tổng hợp</h2>
+        </div>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="sidebar" id="sidebar">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0 0 10px 0; color:#444">Thống kê</h3>
+                <span onclick="toggleSidebar()" style="cursor:pointer; font-size:1.5em; color:#888; padding: 5px;" class="mobile-only">✕</span>
+            </div>
+            
+            <div class="stats-box">
+                <div class="stat-item">
+                    <span>Số câu đúng:</span>
+                    <span class="stat-value"><span id="stat-correct">0</span>/<span id="stat-total">0</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>Điểm số:</span>
+                    <span class="stat-value"><span id="stat-score">0.0</span>/10</span>
+                </div>
+            </div>
+
+            <div class="nav-container">
+                <h4 style="margin:0 0 10px 0;">Danh sách câu hỏi</h4>
+                <div class="question-grid" id="q-nav"></div>
+            </div>
+
+            <button class="btn-submit" onclick="submitQuiz()">Nộp bài</button>
+        </div>
+
+        <div class="quiz-area" id="quiz-container"></div>
+    </div>
+
+    <div class="modal-overlay" id="result-modal">
+        <div class="modal-content">
+            <h2 style="color: #444; margin-top:0">Kết Quả</h2>
+            <div>Điểm số của bạn</div>
+            <div class="modal-score" id="final-score">0.0</div>
+            
+            <div class="modal-details">
+                <p>Số câu đúng: <b id="final-correct">0</b> / <span id="final-total">0</span></p>
+                <p>Xếp loại: <b id="final-rank" style="color: #e65100">---</b></p>
+            </div>
+            
+            <button class="modal-btn" onclick="closeModal()">Xem lại bài</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+  {
+    "id": 1,
+    "q": "Can you tell us the _____________ to Hai Ba Trung Street?",
+    "qVi": "Bạn có thể chỉ cho chúng tôi _____________ đến đường Hai Bà Trưng không?",
+    "key": [
+      "tell us the",
+      "to Hai Ba Trung Street"
+    ],
+    "opts": [
+      "road",
+      "street",
+      "way",
+      "instruction"
+    ],
+    "optsVi": [
+      "con đường",
+      "đường phố",
+      "đường đi/lối đi",
+      "sự hướng dẫn"
+    ],
+    "correct": 2,
+    "exp": "Cấu trúc hỏi đường cố định: tell somebody **the way to** + địa điểm (chỉ cho ai đường đi tới đâu)."
+  },
+  {
+    "id": 2,
+    "q": "How __________________ computers does your school have?",
+    "qVi": "Trường của bạn có bao __________________ chiếc máy tính?",
+    "key": [
+      "How",
+      "computers (plural countable)"
+    ],
+    "opts": [
+      "many",
+      "much",
+      "an",
+      "some"
+    ],
+    "optsVi": [
+      "nhiều (đếm được)",
+      "nhiều (không đếm được)",
+      "một",
+      "một vài"
+    ],
+    "correct": 0,
+    "exp": "'computers' là danh từ đếm được số nhiều nên ta dùng **How many** để hỏi về số lượng."
+  },
+  {
+    "id": 3,
+    "q": "__________________ is very useful when you go camping overnight.",
+    "qVi": "__________________ rất hữu ích khi bạn đi cắm trại qua đêm.",
+    "key": [
+      "go camping overnight"
+    ],
+    "opts": [
+      "Suncream",
+      "A sleeping bag",
+      "A compass",
+      "A hat"
+    ],
+    "optsVi": [
+      "Kem chống nắng",
+      "Một chiếc túi ngủ",
+      "Một chiếc la bàn",
+      "Một chiếc mũ"
+    ],
+    "correct": 1,
+    "exp": "Khi đi cắm trại qua đêm (camping overnight), vật dụng cần thiết để giữ ấm và ngủ là **A sleeping bag** (túi ngủ)."
+  },
+  {
+    "id": 4,
+    "q": "Trang An in Ninh Binh is a popular tourist _______________ of North Viet Nam.",
+    "qVi": "Tràng An ở Ninh Bình là một _______________ du lịch nổi tiếng của miền Bắc Việt Nam.",
+    "key": [
+      "popular tourist"
+    ],
+    "opts": [
+      "attention",
+      "beauty",
+      "attraction",
+      "glasses"
+    ],
+    "optsVi": [
+      "sự chú ý",
+      "vẻ đẹp",
+      "điểm thu hút/điểm đến",
+      "kính mắt"
+    ],
+    "correct": 2,
+    "exp": "Cụm danh từ cố định: tourist **attraction** (điểm thu hút khách du lịch)."
+  },
+  {
+    "id": 5,
+    "q": "We _______ go when the traffic lights are red.",
+    "qVi": "Chúng ta _______ đi khi đèn giao thông chuyển sang màu đỏ.",
+    "key": [
+      "traffic lights are red"
+    ],
+    "opts": [
+      "can’t",
+      "needn’t",
+      "shouldn’t",
+      "wouldn’t"
+    ],
+    "optsVi": [
+      "không thể/không được phép",
+      "không cần",
+      "không nên",
+      "sẽ không"
+    ],
+    "correct": 0,
+    "exp": "Theo luật giao thông, khi đèn đỏ người tham gia giao thông không được phép di chuyển -> dùng **can’t**."
+  },
+  {
+    "id": 6,
+    "q": "The Pacific Ocean is ___________ than the Atlantic Ocean.",
+    "qVi": "Thái Bình Dương thì ___________ Đại Tây Dương.",
+    "key": [
+      "than"
+    ],
+    "opts": [
+      "big",
+      "biger",
+      "biggest",
+      "bigger"
+    ],
+    "optsVi": [
+      "lớn",
+      "sai chính tả",
+      "lớn nhất",
+      "lớn hơn"
+    ],
+    "correct": 3,
+    "exp": "So sánh hơn với tính từ ngắn (big): gấp đôi phụ âm cuối trước khi thêm '-er' -> **bigger** than."
+  },
+  {
+    "id": 7,
+    "q": "In ________ lessons, we learn about writers, poems and write essays.",
+    "qVi": "Trong các tiết học ________, chúng ta tìm hiểu về các nhà văn, bài thơ và viết bài luận.",
+    "key": [
+      "writers, poems and write essays"
+    ],
+    "opts": [
+      "history",
+      "literature",
+      "science",
+      "geography"
+    ],
+    "optsVi": [
+      "lịch sử",
+      "ngữ văn",
+      "khoa học",
+      "địa lý"
+    ],
+    "correct": 1,
+    "exp": "Môn học nghiên cứu về nhà văn (writers), thơ ca (poems) và viết văn (essays) là **literature** (Ngữ văn)."
+  },
+  {
+    "id": 8,
+    "q": "He must ________ on time.",
+    "qVi": "Anh ấy phải ________ đúng giờ.",
+    "key": [
+      "must"
+    ],
+    "opts": [
+      "arrive",
+      "arrives",
+      "arriving",
+      "to arrive"
+    ],
+    "optsVi": [
+      "đến (nguyên thể)",
+      "đến (số ít)",
+      "đang đến (V-ing)",
+      "để đến"
+    ],
+    "correct": 0,
+    "exp": "Sau động từ khuyết thiếu **must** luôn dùng động từ nguyên thể không 'to' (**V-bare**) -> **arrive**."
+  },
+  {
+    "id": 9,
+    "q": "Do you know ________ English songs for children?",
+    "qVi": "Bạn có biết ________ bài hát tiếng Anh nào cho trẻ em không?",
+    "key": [
+      "Do you know ...?",
+      "English songs"
+    ],
+    "opts": [
+      "some",
+      "a little",
+      "any",
+      "much"
+    ],
+    "optsVi": [
+      "một vài (câu khẳng định)",
+      "một chút (không đếm được)",
+      "bất kỳ/nào (câu nghi vấn)",
+      "nhiều (không đếm được)"
+    ],
+    "correct": 2,
+    "exp": "Trong câu nghi vấn (**Do you know...?**) với danh từ đếm được số nhiều (**songs**), ta dùng **any**."
+  },
+  {
+    "id": 10,
+    "q": "I don’t think you need to bring a ________. The town is small, you can’t get lost.",
+    "qVi": "Tôi không nghĩ bạn cần mang theo một ________. Thị trấn này nhỏ, bạn không thể bị lạc được đâu.",
+    "key": [
+      "can’t get lost"
+    ],
+    "opts": [
+      "plaster",
+      "suncream",
+      "backpack",
+      "compass"
+    ],
+    "optsVi": [
+      "băng cá nhân",
+      "kem chống nắng",
+      "ba lô",
+      "la bàn"
+    ],
+    "correct": 3,
+    "exp": "Vật dụng dùng để xác định phương hướng, tránh bị lạc đường (get lost) là **compass** (la bàn)."
+  },
+  {
+    "id": 11,
+    "q": "You shouldn’t ________ things on the first day of Tet.",
+    "qVi": "Bạn không nên ________ đồ đạc vào ngày đầu tiên của Tết.",
+    "key": [
+      "shouldn’t"
+    ],
+    "opts": [
+      "break",
+      "to break",
+      "breaks",
+      "breaking"
+    ],
+    "optsVi": [
+      "làm vỡ (nguyên thể)",
+      "để làm vỡ",
+      "làm vỡ (số ít)",
+      "làm vỡ (V-ing)"
+    ],
+    "correct": 0,
+    "exp": "Sau động từ khuyết thiếu **shouldn't** dùng động từ nguyên thể không 'to' (**V-bare**) -> **break**."
+  },
+  {
+    "id": 12,
+    "q": "People _________ their houses with lanterns and flowers.",
+    "qVi": "Mọi người _________ nhà cửa của họ bằng đèn lồng và hoa.",
+    "key": [
+      "houses with lanterns and flowers"
+    ],
+    "opts": [
+      "celebrate",
+      "decorate",
+      "clean",
+      "break"
+    ],
+    "optsVi": [
+      "tổ chức/ăn mừng",
+      "trang trí",
+      "dọn dẹp",
+      "làm vỡ"
+    ],
+    "correct": 1,
+    "exp": "Cấu trúc: **decorate** something with something (trang trí cái gì bằng vật gì)."
+  },
+  {
+    "id": 13,
+    "q": "There are ________ expensive hotels near the resort.",
+    "qVi": "Có ________ khách sạn đắt tiền gần khu nghỉ dưỡng.",
+    "key": [
+      "There are",
+      "expensive hotels (plural countable)"
+    ],
+    "opts": [
+      "many",
+      "much",
+      "any",
+      "little"
+    ],
+    "optsVi": [
+      "nhiều (đếm được)",
+      "nhiều (không đếm được)",
+      "bất kỳ (phủ định/nghi vấn)",
+      "rất ít (không đếm được)"
+    ],
+    "correct": 0,
+    "exp": "'hotels' là danh từ đếm được số nhiều trong câu khẳng định -> dùng **many**."
+  },
+  {
+    "id": 14,
+    "q": "I love my neighbourhood because it is ________. There are not many cars.",
+    "qVi": "Tôi yêu khu phố của mình vì nó ________. Không có nhiều ô tô qua lại.",
+    "key": [
+      "love my neighbourhood",
+      "not many cars"
+    ],
+    "opts": [
+      "noisy",
+      "quiet",
+      "peaceful",
+      "big"
+    ],
+    "optsVi": [
+      "ồn ào",
+      "yên lặng",
+      "yên bình",
+      "to lớn"
+    ],
+    "correct": 2,
+    "exp": "Khu phố ít xe cộ qua lại tạo cảm giác thư thái, dễ chịu -> **peaceful** (yên bình)."
+  },
+  {
+    "id": 15,
+    "q": "Ha Long Bay is charming and the __________ is wonderful.",
+    "qVi": "Vịnh Hạ Long thật quyến rũ và __________ thì tuyệt đẹp.",
+    "key": [
+      "Ha Long Bay is charming"
+    ],
+    "opts": [
+      "sand dune",
+      "scenery",
+      "forest",
+      "river"
+    ],
+    "optsVi": [
+      "cồn cát",
+      "phong cảnh/cảnh quan",
+      "khu rừng",
+      "dòng sông"
+    ],
+    "correct": 1,
+    "exp": "Danh từ không đếm được chỉ cảnh sắc thiên nhiên nói chung của một địa danh (đi với động từ 'is') là **scenery** (phong cảnh)."
+  },
+  {
+    "id": 16,
+    "q": "There aren’t ________ chairs in the room.",
+    "qVi": "Không có ________ ghế trong phòng.",
+    "key": [
+      "aren’t",
+      "chairs (plural countable)"
+    ],
+    "opts": [
+      "a lot",
+      "many",
+      "much",
+      "some"
+    ],
+    "optsVi": [
+      "thiếu 'of'",
+      "nhiều (đếm được)",
+      "nhiều (không đếm được)",
+      "một vài (câu khẳng định)"
+    ],
+    "correct": 1,
+    "exp": "'chairs' là danh từ đếm được số nhiều trong câu phủ định (**aren't**) -> dùng **many**."
+  },
+  {
+    "id": 17,
+    "q": "My house is ________ than yours.",
+    "qVi": "Ngôi nhà của tôi thì ________ ngôi nhà của bạn.",
+    "key": [
+      "than"
+    ],
+    "opts": [
+      "biggest",
+      "more big",
+      "bigger",
+      "big"
+    ],
+    "optsVi": [
+      "lớn nhất",
+      "sai ngữ pháp",
+      "lớn hơn",
+      "lớn"
+    ],
+    "correct": 2,
+    "exp": "So sánh hơn với tính từ ngắn (big): gấp đôi phụ âm cuối trước khi thêm '-er' -> **bigger** than."
+  },
+  {
+    "id": 18,
+    "q": "There are many natural and man-made _________ in Viet Nam.",
+    "qVi": "Có nhiều _________ thiên nhiên và nhân tạo ở Việt Nam.",
+    "key": [
+      "natural and man-made"
+    ],
+    "opts": [
+      "rivers",
+      "mountains",
+      "beaches",
+      "wonders"
+    ],
+    "optsVi": [
+      "con sông",
+      "ngọn núi",
+      "bãi biển",
+      "kỳ quan"
+    ],
+    "correct": 3,
+    "exp": "Cụm từ: natural and man-made **wonders** (các kỳ quan thiên nhiên và nhân tạo)."
+  },
+  {
+    "id": 19,
+    "q": "We mustn’t ________ rubbish in the street.",
+    "qVi": "Chúng ta không được phép ________ rác ra đường.",
+    "key": [
+      "mustn’t"
+    ],
+    "opts": [
+      "throws",
+      "throwing",
+      "to throw",
+      "throw"
+    ],
+    "optsVi": [
+      "vứt (số ít)",
+      "đang vứt (V-ing)",
+      "để vứt",
+      "vứt (nguyên thể)"
+    ],
+    "correct": 3,
+    "exp": "Sau động từ khuyết thiếu **mustn't** dùng động từ nguyên thể không 'to' (**V-bare**) -> **throw**."
+  },
+  {
+    "id": 20,
+    "q": "There is ________ milk in the fridge.",
+    "qVi": "Có ________ sữa ở trong tủ lạnh.",
+    "key": [
+      "There is",
+      "milk (uncountable)"
+    ],
+    "opts": [
+      "lots",
+      "much",
+      "a few",
+      "many"
+    ],
+    "optsVi": [
+      "thiếu 'of'",
+      "nhiều (không đếm được)",
+      "một vài (đếm được)",
+      "nhiều (đếm được)"
+    ],
+    "correct": 1,
+    "exp": "'milk' là danh từ không đếm được (và 'lots' thiếu giới từ 'of') -> chọn **much**."
+  },
+  {
+    "id": 21,
+    "q": "In Viet Nam, we __________ Tet in January or February.",
+    "qVi": "Ở Việt Nam, chúng tôi __________ Tết vào tháng Một hoặc tháng Hai.",
+    "key": [
+      "Tet",
+      "in January or February"
+    ],
+    "opts": [
+      "pray",
+      "break",
+      "family gathering",
+      "celebrate"
+    ],
+    "optsVi": [
+      "cầu nguyện",
+      "làm vỡ",
+      "sum họp gia đình (cụm danh từ)",
+      "tổ chức/ăn mừng"
+    ],
+    "correct": 3,
+    "exp": "Cụm từ cố định: **celebrate Tet** (tổ chức/đón Tết)."
+  }
+        ];
+
+        let answeredSet = new Set();
+        let correctCount = 0;
+        const totalCount = quizData.length;
+
+        function formatMarkdownBold(text) {
+            if (!text) return '';
+            return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            const nav = document.getElementById('q-nav');
+            document.getElementById('header-title').innerText = `Bài tập Tiếng Anh: Tổng hợp (${totalCount} Câu)`;
+            document.getElementById('stat-total').innerText = totalCount;
+            document.getElementById('final-total').innerText = totalCount;
+
+            quizData.forEach((item, index) => {
+                const displayIndex = index + 1; 
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${index}`;
+                
+                card.innerHTML = `
+                    <div class="question-text">
+                        Question ${displayIndex}. ${formatMarkdownBold(item.q)}
+                        <div class="trans-text" id="trans-q-${index}">${formatMarkdownBold(item.qVi)}</div>
+                    </div>
+
+                    <button class="btn-hint-toggle" onclick="toggleHint(${index})">
+                        💡 Gợi ý (Keywords)
+                    </button>
+                    <div class="hint-content" id="hint-box-${index}">
+                        <strong>Keywords:</strong> ${item.key.join('; ')}
+                    </div>
+
+                    <div class="options-list">
+                        ${item.opts.map((opt, i) => `
+                            <button class="option-btn" onclick="checkAnswer(this, ${index}, ${i})">
+                                <span><b>${String.fromCharCode(65 + i)}.</b> ${formatMarkdownBold(opt)}</span>
+                                <span class="trans-text" id="trans-opt-${index}-${i}">(${formatMarkdownBold(item.optsVi[i])})</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="explanation-box" id="exp-${index}"></div>
+
+                    <button class="btn-trans-toggle" id="btn-trans-${index}" onclick="toggleTrans(${index})" disabled title="Hãy chọn đáp án trước để xem dịch nghĩa">
+                        🔒 Dịch nghĩa
+                    </button>
+                `;
+                container.appendChild(card);
+
+                // Sidebar nav item
+                const qNum = document.createElement('div');
+                qNum.className = 'q-num';
+                qNum.id = `nav-${index}`;
+                qNum.innerText = displayIndex;
+                qNum.onclick = () => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if(window.innerWidth <= 768) toggleSidebar();
+                };
+                nav.appendChild(qNum);
+            });
+        }
+
+        // --- Mobile Sidebar Toggle ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function toggleHint(index) {
+            document.getElementById(`hint-box-${index}`).classList.toggle('show');
+        }
+
+        function toggleTrans(index) {
+            const qTrans = document.getElementById(`trans-q-${index}`);
+            const btn = document.getElementById(`btn-trans-${index}`);
+            
+            qTrans.classList.toggle('show');
+            
+            const card = document.getElementById(`q-card-${index}`);
+            const transElements = card.querySelectorAll('.options-list .trans-text');
+            transElements.forEach(el => el.classList.toggle('show'));
+
+            if (qTrans.classList.contains('show')) {
+                btn.innerHTML = '🌐 Ẩn dịch nghĩa';
+                btn.style.backgroundColor = '#e8f0fe';
+                btn.style.color = '#1a73e8';
+            } else {
+                btn.innerHTML = '🌐 Dịch nghĩa';
+                btn.style.backgroundColor = '#f1f3f4';
+                btn.style.color = '#555';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('stat-correct').innerText = correctCount;
+            const score = (correctCount / totalCount * 10).toFixed(1);
+            document.getElementById('stat-score').innerText = score;
+        }
+
+        function checkAnswer(btn, qIndex, optIndex) {
+            if (answeredSet.has(qIndex)) return;
+            answeredSet.add(qIndex);
+
+            const buttons = btn.parentElement.querySelectorAll('.option-btn');
+            const correctIndex = quizData[qIndex].correct;
+            const expBox = document.getElementById(`exp-${qIndex}`);
+            const transBtn = document.getElementById(`btn-trans-${qIndex}`);
+            const navNum = document.getElementById(`nav-${qIndex}`);
+
+            // Enable Translate button
+            if (transBtn.hasAttribute('disabled')) {
+                transBtn.removeAttribute('disabled');
+                transBtn.innerHTML = '🌐 Dịch nghĩa';
+            }
+
+            if (optIndex === correctIndex) {
+                btn.classList.add('correct');
+                navNum.classList.add('done-correct');
+                correctCount++;
+            } else {
+                btn.classList.add('wrong');
+                navNum.classList.add('done-wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            updateStats();
+            buttons.forEach(b => b.classList.add('disabled'));
+
+            const percent = (answeredSet.size / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+
+            expBox.innerHTML = `<strong>Giải thích chi tiết:</strong> ${formatMarkdownBold(quizData[qIndex].exp)}`;
+            expBox.style.display = 'block';
+        }
+
+        function submitQuiz() {
+            if (window.innerWidth <= 768) toggleSidebar();
+            
+            if (answeredSet.size < totalCount) {
+                const confirmSubmit = confirm(`Bạn mới làm ${answeredSet.size}/${totalCount} câu. Bạn có chắc muốn nộp bài không?`);
+                if (!confirmSubmit) return;
+            }
+
+            const score = (correctCount / totalCount * 10).toFixed(1);
+            let rank = "";
+            if(score >= 9) rank = "Xuất sắc (Excellent)";
+            else if(score >= 8) rank = "Giỏi (Good)";
+            else if(score >= 6.5) rank = "Khá (Fair)";
+            else if(score >= 5) rank = "Trung bình (Average)";
+            else rank = "Cần cố gắng thêm (Poor)";
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-correct').innerText = correctCount;
+            document.getElementById('final-rank').innerText = rank;
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
