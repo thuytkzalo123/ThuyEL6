@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>50 câu tìm từ phát âm khác</title>
+<meta name="claude:search" content="Bài tập trắc nghiệm tiếng Anh: chọn từ có phần gạch chân phát âm khác. Bấm loa để nghe từng từ, chọn đáp án để xem ngay phiên âm và giải thích.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#eef3fb;--card:#fff;--ink:#14213d;--mute:#53617d;--line:#c3cfe6;--mark:#c2185b;--pick:#2447b3;--ok:#13703f;--no:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1626;--card:#19233a;--ink:#e8eefc;--mute:#a7b4d0;--line:#34436a;--mark:#ff7aad;--pick:#8fa8ff;--ok:#6fd39c;--no:#ff9b92}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1626;--card:#19233a;--ink:#e8eefc;--mute:#a7b4d0;--line:#34436a;--mark:#ff7aad;--pick:#8fa8ff;--ok:#6fd39c;--no:#ff9b92}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:24px 14px}
+h2{font-size:1.15rem;margin:28px 0 0}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 6px}
+p{margin:6px 0}.mute{color:var(--mute)}
+fieldset{border:0;border-top:2px solid var(--line);margin:20px 0 0;padding:10px 0 0;min-width:0}
+legend{font-weight:700;padding-right:8px}
+[hidden]{display:none!important}
+.grid{display:grid;gap:8px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center}
+.opt label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 12px;font:1.25rem Georgia,serif}
+.opt button{background:none;border:0;font-size:1.2rem;cursor:pointer;padding:10px 14px}
+.opt u{color:var(--mark);font-weight:700;text-decoration-thickness:3px;text-underline-offset:4px}
+.opt:has(input:checked){border-color:var(--pick)}
+.opt.ok{border-color:var(--ok)}.opt.no{border-color:var(--no)}
+.ipa{display:block;width:100%;padding-left:42px;color:var(--mute);padding-bottom:4px}
+.ex{margin-top:8px}.ex b.ok{color:var(--ok)}.ex b.no{color:var(--no)}
+.bar{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar button{font:inherit;font-weight:700;padding:10px 20px;border-radius:8px;border:2px solid var(--pick);background:var(--pick);color:var(--bg);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:-3px}
+</style>
+</head>
+<body>
+<main>
+<h1>50 câu tìm từ có phát âm khác</h1>
+<p>Chọn từ có phần <b><u>gạch chân</u></b> phát âm khác với ba từ còn lại.</p>
+<p class="mute">Bấm 🔊 để nghe từ. Bấm vào A, B, C hoặc D để chọn và xem đáp án, phiên âm, giải thích. Nếu không nghe thấy, hãy tăng âm lượng hoặc thử trình duyệt khác.</p>
+<p class="mute" id="warn" role="status"></p>
+<form id="f"></form>
+<div class="bar">
+<button id="again">Làm lại</button>
+<strong id="score" role="status"></strong>
+</div>
+</main>
+<script>
+const Q=[["sm|a|rt:smɑːt st|u|dy:ˈstʌdi l|u|nch:lʌntʃ w|o|nder:ˈwʌndə",0,"“a” trong “smart” đọc /ɑː/, ba từ còn lại đọc /ʌ/."],["picture|s|:ˈpɪktʃəz bu|s|y:ˈbɪzi chair|s|:tʃeəz |s|ummer:ˈsʌmə",3,"“s” trong “summer” đọc /s/, ba từ còn lại đọc /z/."],["|b|uilding:ˈbɪldɪŋ |p|icnic:ˈpɪknɪk |p|atient:ˈpeɪʃnt |p|eaceful:ˈpiːsfl",0,"“b” trong “building” đọc /b/, ba từ còn lại đọc /p/."],["sw|ee|t:swiːt cl|ea|n:kliːn v|i|llage:ˈvɪlɪdʒ ch|ea|p:tʃiːp",2,"“i” trong “village” đọc /ɪ/, ba từ còn lại đọc /iː/."],["islan|d|:ˈaɪlənd gui|d|e:ɡaɪd |d|ecorate:ˈdekəreɪt moun|t|ain:ˈmaʊntən",3,"“t” trong “mountain” đọc /t/, ba từ còn lại đọc /d/."],["|sh|opping:ˈʃɒpɪŋ ri|c|e:raɪs |sh|ower:ˈʃaʊə wi|sh|:wɪʃ",1,"“c” trong “rice” đọc /s/, ba từ còn lại đọc /ʃ/."],["|a|fter:ˈɑːftə cl|a|ssmate:ˈklɑːsmeɪt s|u|bject:ˈsʌbdʒɪkt cl|a|ss:klɑːs",2,"“u” trong “subject” đọc /ʌ/, ba từ còn lại đọc /ɑː/."],["lamp|s|:læmps room|s|:ruːmz |s|ink:sɪŋk flat|s|:flæts",1,"“s” trong “rooms” đọc /z/, ba từ còn lại đọc /s/."],["|p|upil:ˈpjuːpl |b|londe:blɒnd |b|oat:bəʊt |b|ody:ˈbɒdi",0,"“p” trong “pupil” đọc /p/, ba từ còn lại đọc /b/."],["str|ee|t:striːt v|i|llage:ˈvɪlɪdʒ c|i|ty:ˈsɪti h|i|storic:hɪˈstɒrɪk",0,"“ee” trong “street” đọc /iː/, ba từ còn lại đọc /ɪ/."],["|t|ourist:ˈtʊərɪst wa|t|erfall:ˈwɔːtəfɔːl |d|ecorate:ˈdekəreɪt |t|ent:tent",2,"“d” trong “decorate” đọc /d/, ba từ còn lại đọc /t/."],["ri|c|e:raɪs spe|ci|al:ˈspeʃl |c|elebrate:ˈselɪbreɪt |s|pring:sprɪŋ",1,"“ci” trong “special” đọc /ʃ/, ba từ còn lại đọc /s/."],["|a|rt:ɑːt c|o|mpass:ˈkʌmpəs |u|nder:ˈʌndə cl|u|b:klʌb",0,"“a” trong “art” đọc /ɑː/, ba từ còn lại đọc /ʌ/."],["de|s|ert:ˈdezət table|s|:ˈteɪblz bed|s|:bedz desk|s|:desks",3,"“s” trong “desks” đọc /s/, ba từ còn lại đọc /z/."],["|p|en:pen |b|ig:bɪɡ |p|olite:pəˈlaɪt |p|upil:ˈpjuːpl",1,"“b” trong “big” đọc /b/, ba từ còn lại đọc /p/."],["sw|ee|t:swiːt str|ee|t:striːt tr|ee|:triː h|i|storic:hɪˈstɒrɪk",3,"“i” trong “historic” đọc /ɪ/, ba từ còn lại đọc /iː/."],["|d|ecorate:ˈdekəreɪt wa|t|erfall:ˈwɔːtəfɔːl islan|d|:ˈaɪlənd gui|d|e:ɡaɪd",1,"“t” trong “waterfall” đọc /t/, ba từ còn lại đọc /d/."],["|sh|opping:ˈʃɒpɪŋ |sh|are:ʃeə |c|elebrate:ˈselɪbreɪt |sh|ower:ˈʃaʊə",2,"“c” trong “celebrate” đọc /s/, ba từ còn lại đọc /ʃ/."],["cl|a|ss:klɑːs f|a|ther:ˈfɑːðə w|o|nder:ˈwʌndə |a|fter:ˈɑːftə",2,"“o” trong “wonder” đọc /ʌ/, ba từ còn lại đọc /ɑː/."],["|s|ink:sɪŋk desk|s|:desks chair|s|:tʃeəz |s|ofa:ˈsəʊfə",2,"“s” trong “chairs” đọc /z/, ba từ còn lại đọc /s/."],["|b|uilding:ˈbɪldɪŋ |p|icnic:ˈpɪknɪk |b|ehave:bɪˈheɪv |b|londe:blɒnd",1,"“p” trong “picnic” đọc /p/, ba từ còn lại đọc /b/."],["b|i|g:bɪɡ ch|ea|p:tʃiːp c|i|ty:ˈsɪti s|i|nk:sɪŋk",1,"“ea” trong “cheap” đọc /iː/, ba từ còn lại đọc /ɪ/."],["moun|t|ain:ˈmaʊntən |t|ent:tent |t|ourist:ˈtʊərɪst won|d|er:ˈwʌndə",3,"“d” trong “wonder” đọc /d/, ba từ còn lại đọc /t/."],["wi|sh|:wɪʃ |c|elebrate:ˈselɪbreɪt ri|c|e:raɪs |s|pring:sprɪŋ",0,"“sh” trong “wish” đọc /ʃ/, ba từ còn lại đọc /s/."],["|u|nder:ˈʌndə c|o|mpass:ˈkʌmpəs s|u|bject:ˈsʌbdʒɪkt |a|rt:ɑːt",3,"“a” trong “art” đọc /ɑː/, ba từ còn lại đọc /ʌ/."],["bu|s|y:ˈbɪzi de|s|ert:ˈdezət lamp|s|:læmps picture|s|:ˈpɪktʃəz",2,"“s” trong “lamps” đọc /s/, ba từ còn lại đọc /z/."],["|p|en:pen |p|eaceful:ˈpiːsfl |b|ig:bɪɡ |p|atient:ˈpeɪʃnt",2,"“b” trong “big” đọc /b/, ba từ còn lại đọc /p/."],["h|i|storic:hɪˈstɒrɪk sw|ee|t:swiːt cl|ea|n:kliːn tr|ee|:triː",0,"“i” trong “historic” đọc /ɪ/, ba từ còn lại đọc /iː/."],["won|d|er:ˈwʌndə ar|t|:ɑːt islan|d|:ˈaɪlənd gui|d|e:ɡaɪd",1,"“t” trong “art” đọc /t/, ba từ còn lại đọc /d/."],["|sh|ower:ˈʃaʊə |sh|are:ʃeə |s|pring:sprɪŋ spe|ci|al:ˈspeʃl",2,"“s” trong “spring” đọc /s/, ba từ còn lại đọc /ʃ/."],["cl|a|ssmate:ˈklɑːsmeɪt cl|u|b:klʌb f|a|ther:ˈfɑːðə sm|a|rt:smɑːt",1,"“u” trong “club” đọc /ʌ/, ba từ còn lại đọc /ɑː/."],["|s|ummer:ˈsʌmə flat|s|:flæts |s|ofa:ˈsəʊfə room|s|:ruːmz",3,"“s” trong “rooms” đọc /z/, ba từ còn lại đọc /s/."],["|p|olite:pəˈlaɪt |b|oat:bəʊt |b|ehave:bɪˈheɪv |b|ody:ˈbɒdi",0,"“p” trong “polite” đọc /p/, ba từ còn lại đọc /b/."],["v|i|llage:ˈvɪlɪdʒ b|u|sy:ˈbɪzi cl|ea|n:kliːn c|i|ty:ˈsɪti",2,"“ea” trong “clean” đọc /iː/, ba từ còn lại đọc /ɪ/."],["moun|t|ain:ˈmaʊntən |t|ent:tent boa|t|:bəʊt gui|d|e:ɡaɪd",3,"“d” trong “guide” đọc /d/, ba từ còn lại đọc /t/."],["|s|ummer:ˈsʌmə |s|weet:swiːt |s|pring:sprɪŋ |sh|opping:ˈʃɒpɪŋ",3,"“sh” trong “shopping” đọc /ʃ/, ba từ còn lại đọc /s/."],["c|o|mpass:ˈkʌmpəs cl|a|ssmate:ˈklɑːsmeɪt l|u|nch:lʌntʃ st|u|dy:ˈstʌdi",1,"“a” trong “classmate” đọc /ɑː/, ba từ còn lại đọc /ʌ/."],["lamp|s|:læmps bed|s|:bedz table|s|:ˈteɪblz bu|s|y:ˈbɪzi",0,"“s” trong “lamps” đọc /s/, ba từ còn lại đọc /z/."],["|p|eaceful:ˈpiːsfl |p|upil:ˈpjuːpl |p|en:pen |b|ody:ˈbɒdi",3,"“b” trong “body” đọc /b/, ba từ còn lại đọc /p/."],["str|ee|t:striːt ch|ea|p:tʃiːp tr|ee|:triː s|i|nk:sɪŋk",3,"“i” trong “sink” đọc /ɪ/, ba từ còn lại đọc /iː/."],["un|d|er:ˈʌndə wa|t|erfall:ˈwɔːtəfɔːl |d|ecorate:ˈdekəreɪt |d|esert:ˈdezət",1,"“t” trong “waterfall” đọc /t/, ba từ còn lại đọc /d/."],["|s|ofa:ˈsəʊfə wi|sh|:wɪʃ spe|ci|al:ˈspeʃl pa|ti|ent:ˈpeɪʃnt",0,"“s” trong “sofa” đọc /s/, ba từ còn lại đọc /ʃ/."],["sm|a|rt:smɑːt f|a|ther:ˈfɑːðə s|u|bject:ˈsʌbdʒɪkt |a|fter:ˈɑːftə",2,"“u” trong “subject” đọc /ʌ/, ba từ còn lại đọc /ɑː/."],["picture|s|:ˈpɪktʃəz flat|s|:flæts desk|s|:desks |s|ofa:ˈsəʊfə",0,"“s” trong “pictures” đọc /z/, ba từ còn lại đọc /s/."],["|p|olite:pəˈlaɪt |b|uilding:ˈbɪldɪŋ |b|ehave:bɪˈheɪv clu|b|:klʌb",0,"“p” trong “polite” đọc /p/, ba từ còn lại đọc /b/."],["b|i|g:bɪɡ c|i|ty:ˈsɪti cl|ea|n:kliːn h|i|storic:hɪˈstɒrɪk",2,"“ea” trong “clean” đọc /iː/, ba từ còn lại đọc /ɪ/."],["moun|t|ain:ˈmaʊntən ar|t|:ɑːt |t|ourist:ˈtʊərɪst islan|d|:ˈaɪlənd",3,"“d” trong “island” đọc /d/, ba từ còn lại đọc /t/."],["|s|ofa:ˈsəʊfə |sh|are:ʃeə ri|c|e:raɪs |c|elebrate:ˈselɪbreɪt",1,"“sh” trong “share” đọc /ʃ/, ba từ còn lại đọc /s/."],["l|u|nch:lʌntʃ cl|a|ss:klɑːs |u|nder:ˈʌndə st|u|dy:ˈstʌdi",1,"“a” trong “class” đọc /ɑː/, ba từ còn lại đọc /ʌ/."],["|s|ummer:ˈsʌmə bed|s|:bedz chair|s|:tʃeəz de|s|ert:ˈdezət",0,"“s” trong “summer” đọc /s/, ba từ còn lại đọc /z/."]];
+const f=document.getElementById('f'),score=document.getElementById('score'),warn=document.getElementById('warn');
+const tts='speechSynthesis' in window;
+if(!tts)warn.textContent='Trình duyệt này không hỗ trợ đọc âm thanh. Hãy mở bằng Chrome, Safari hoặc Edge.';
+function say(w){
+ if(!tts)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=.8;
+ const v=speechSynthesis.getVoices(),x=v.find(a=>a.lang.replace('_','-')==='en-GB')||v.find(a=>a.lang.startsWith('en'));
+ if(x){u.voice=x;u.lang=x.lang}
+ u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))warn.textContent='Không phát được âm thanh. Hãy thử trình duyệt khác.'};
+ speechSynthesis.speak(u);
+}
+Q.forEach(([s],i)=>{
+ const opts=s.split(' ').map((t,j)=>{
+  const [p,ipa]=t.split(':'),[a,m,b]=p.split('|');
+  return `<div class="opt"><label><input type="radio" name="q${i}" value="${j}"> ${'ABCD'[j]}. <span>${a}<u>${m}</u>${b}</span></label><button type="button" data-w="${a+m+b}" aria-label="Nghe từ ${a+m+b}">🔊</button><span class="ipa" hidden>/${ipa}/</span></div>`}).join('');
+ f.insertAdjacentHTML('beforeend',`<fieldset><legend>Câu ${i+1}</legend><div class="grid">${opts}</div><p class="ex" hidden></p></fieldset>`);
+});
+f.onclick=e=>{const b=e.target.closest('button');if(b)say(b.dataset.w)};
+f.onsubmit=e=>e.preventDefault();
+let n=0,done=0;
+f.onchange=e=>{
+ const fs=e.target.closest('fieldset'),k0=+e.target.name.slice(1),[,k,why]=Q[k0],pick=+e.target.value,good=pick===k;
+ done++;if(good)n++;
+ fs.querySelectorAll('.opt').forEach((o,j)=>{
+  o.classList.toggle('ok',j===k);o.classList.toggle('no',j===pick&&!good);
+  o.querySelector('.ipa').hidden=false;o.querySelector('input').disabled=true});
+ const ex=fs.querySelector('.ex');ex.hidden=false;
+ ex.innerHTML=`<b class="${good?'ok':'no'}">${good?'Đúng.':'Chưa đúng.'} Đáp án ${'ABCD'[k]}.</b> ${why}`;
+ score.textContent=`Đúng ${n}/${done} câu đã làm (tổng ${Q.length}).`;
+};
+document.getElementById('again').onclick=()=>{
+ f.reset();score.textContent='';n=done=0;
+ f.querySelectorAll('.opt').forEach(o=>{o.classList.remove('ok','no');o.querySelector('input').disabled=false});
+ f.querySelectorAll('.ipa,.ex').forEach(x=>x.hidden=true);
+ scrollTo(0,0);
+};
+</script>
+</body>
+</html>
